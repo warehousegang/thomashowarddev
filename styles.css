@@ -447,3 +447,39 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
   .frontier-feature { grid-template-columns: 1fr; padding: 30px 22px 30px; }
   .nff-visual { order: -1; }
 }
+
+/* ---------- Frontier space scene ---------- */
+.nfs-stars circle { fill: #e8efff; animation: nfs-twinkle 3.6s ease-in-out infinite; }
+.nfs-stars--0 circle { opacity: .55; }
+.nfs-stars--1 { animation: nfs-drift 40s linear infinite alternate; }
+.nfs-stars--2 circle { filter: drop-shadow(0 0 3px #c9dcff); animation-duration: 2.4s; }
+.nfs-neb { animation: nfs-breathe 10s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.nfs-neb--2 { animation-delay: -5s; }
+.nfs-galaxy { animation: nfs-spin 60s linear infinite; }
+.nfs-arms ellipse { fill: none; stroke: rgba(201, 220, 255, .28); stroke-width: 1; }
+.nfs-orbit { fill: none; stroke: rgba(158, 197, 255, .35); stroke-width: 1; stroke-dasharray: 3 6; animation: nfs-march 6s linear infinite; }
+.nfs-ring { fill: none; stroke: rgba(255, 210, 161, .55); stroke-width: 3; }
+.nfs-ring--front { stroke: rgba(255, 210, 161, .8); }
+.nfs-bands path { fill: none; stroke: rgba(60, 20, 70, .35); stroke-width: 6; stroke-linecap: round; }
+.nfs-bands { animation: nfs-bands 9s ease-in-out infinite alternate; }
+.nfs-probe rect { fill: #e8efff; }
+.nfs-probe .nfs-panel { fill: #9ec5ff; }
+.nfs-light { fill: #ffb98a; animation: nfs-blink 1.2s steps(1) infinite; }
+.nfs-ping { fill: none; stroke: #9ec5ff; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: nfs-ping 2.8s ease-out infinite; }
+.nfs-ping--2 { animation-delay: 1.4s; }
+.nfs-comet { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 22 140; stroke-dashoffset: 22; opacity: 0; filter: drop-shadow(0 0 4px #c9dcff); animation: nfs-comet 8s ease-in infinite; }
+.nfs-comet--2 { animation-delay: 2.7s; } .nfs-comet--3 { animation-delay: 5.3s; }
+.nfs-signal { animation: nfs-blink 2s steps(1) infinite; fill: rgba(255, 185, 138, .8) !important; }
+@keyframes nfs-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes nfs-drift { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
+@keyframes nfs-breathe { from { opacity: .7; transform: scale(1); } to { opacity: 1; transform: scale(1.12); } }
+@keyframes nfs-spin { to { transform: rotate(360deg); } }
+@keyframes nfs-march { to { stroke-dashoffset: -36; } }
+@keyframes nfs-bands { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
+@keyframes nfs-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .2; } }
+@keyframes nfs-ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(4.2); opacity: 0; } }
+@keyframes nfs-comet { 0%, 84% { stroke-dashoffset: 22; opacity: 0; } 86% { opacity: 1; } 96% { stroke-dashoffset: -110; opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nfs-stars circle, .nfs-stars--1, .nfs-neb, .nfs-galaxy, .nfs-orbit, .nfs-bands, .nfs-light, .nfs-ping, .nfs-comet, .nfs-signal { animation: none; }
+  .nfs-probe-moving { display: none; }
+}
