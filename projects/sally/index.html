@@ -8,7 +8,7 @@
   <title>Sally: a healthcare voice agent that checks before it confirms | Thomas Howard</title>
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
-  <link rel="stylesheet" href="sally.css?v=architecture-2">
+  <link rel="stylesheet" href="sally.css?v=essay-3">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -22,122 +22,256 @@
       </details>
     </div>
   </header>
-  <main id="main" class="site">
+    <main id="main" class="site">
     <a class="back-link" href="../">← All projects</a>
     <article class="reading case-study">
       <p class="eyebrow">Project essay</p>
       <h1>Building Sally: a healthcare voice agent that checks before it confirms</h1>
-      <p class="deck">Sally talks with patients in real time. Making it sound natural is the easy part. The hard part is making sure everything it tells a patient is backed by something that actually happened.</p>
-      <p class="meta">Thomas Howard · 7 min read</p>
+      <p class="deck">Sally talks with patients in real time. Getting it to sound natural was the easy part. The hard part was making sure everything it tells a patient is backed by something that actually happened.</p>
+      <p class="meta">Thomas Howard · 12 min read</p>
       <dl class="case-facts">
-        <div><dt>My role</dt><dd>Lead, Applied AI architecture &amp; development</dd></div>
+        <div><dt>My role</dt><dd>Architect and lead engineer, end to end</dd></div>
         <div><dt>Focus</dt><dd>TypeScript · Voice · Tool use · Evaluation</dd></div>
-        <div><dt>Project stage</dt><dd>Live production · Patient outreach calls at pilot scale</dd></div>
+        <div><dt>Where it runs</dt><dd>Four primary care practices · about 25,000 calls a month</dd></div>
       </dl>
       <aside class="case-summary" aria-label="At a glance">
         <p class="case-summary__title">At a glance</p>
         <dl>
           <div><dt>The problem</dt><dd>On a call, a pause sounds like a dropped line, a repeated question sounds like nobody was listening, and “you’re booked” is a promise. A voice agent that improvises any of those loses the patient’s trust.</dd></div>
-          <div><dt>What I built</dt><dd>Sally’s architecture end to end: a fast conversation loop, background analysis, controlled tool execution, a checked visit brief for the care team, and the runtime and evaluations around them.</dd></div>
-          <div><dt>Why it matters</dt><dd>Patients get a responsive conversation. The care team gets a record where every confirmed action traces to a real tool result and every quote traces to what the patient said.</dd></div>
-          <div><dt>The decision I’d defend</dt><dd>For bookings and availability, the model requests; code checks authority, executes, and records; only then does Sally speak about the outcome. That costs an extra model round on bookings, and it is worth it.</dd></div>
+          <div><dt>What I built</dt><dd>Sally end to end: the conversation runtime, a fast speaking loop, background analysis, controlled tool execution, a checked visit brief for the care team, delivery back to our Workflows app, and the evaluations around all of it.</dd></div>
+          <div><dt>Where it stands</dt><dd>Live in four primary care practices, about 1,200 patients reached, roughly 25,000 calls a month. Every release passes 3,600 test runs first.</dd></div>
+          <div><dt>The decision I’d defend</dt><dd>The model asks. Code checks, executes and records. Only then does Sally talk about the result. It costs an extra model round on every booking, and it’s worth it.</dd></div>
         </dl>
       </aside>
-      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#workloads">Split by deadline</a></li><li><a href="#context">Corrections mid-call</a></li><li><a href="#actions">Book, then confirm</a></li><li><a href="#operations">Recoverable operations</a></li><li><a href="#evaluation">Testing where it breaks</a></li><li><a href="#value">A record to check</a></li><li><a href="#status">Owning the system</a></li><li><a href="#founder">For founders</a></li></ul></nav>
-      <p>Picture a patient calling to book a follow-up. They give a date, pause, correct it, and ask whether Thursday works. In the next couple of seconds Sally has to answer naturally, remember the correction, check real availability, and avoid saying “you’re booked” until a booking actually exists.</p>
-      <p>Each failure feels different to the caller. A slow response sounds like silence. Stale context sounds like Sally wasn’t listening. A confirmation without a booking is a broken promise, and in healthcare that can mean a missed appointment.</p>
-      <p>I lead the architecture, development, and operation of Sally, Snap eHealth’s conversational AI system, which is live in production at pilot scale, making patient outreach calls for primary care clinics. Booking into live clinic schedules isn’t switched on yet; the booking path below is how Sally is built and tested for it. The question I design around is easy to say and hard to build: what may the model say, what may the application do, and what can the final record support?</p>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#architecture">The architecture</a></li><li><a href="#call">One call, start to finish</a></li><li><a href="#workloads">Split by deadline</a></li><li><a href="#turns">Turn-taking</a></li><li><a href="#context">Corrections mid-call</a></li><li><a href="#actions">Book, then confirm</a></li><li><a href="#verification">Verification and emergencies</a></li><li><a href="#record">The record and where it goes</a></li><li><a href="#operations">Recoverable operations</a></li><li><a href="#numbers">The numbers</a></li><li><a href="#evaluation">Testing where it breaks</a></li><li><a href="#founder">For founders</a></li></ul></nav>
+
+      <p>Picture a patient getting a call about a follow-up visit. They give a date, pause, correct it, and ask whether Thursday works. In the next second or so Sally has to answer naturally, remember the correction, check the clinic’s real availability, and not say “you’re booked” until a booking exists.</p>
+      <p>Each of those failures feels different to the person on the phone. A slow answer sounds like silence. Stale context sounds like Sally wasn’t listening. A confirmation without a booking is a broken promise, and in healthcare that can mean a missed appointment.</p>
+      <p>I designed and built Sally, and I run it. It’s Snap eHealth’s voice agent, live in four primary care practices. It has reached about 1,200 patients and handles roughly 25,000 calls a month. The question I designed around is simple to ask and hard to build: what may the model say, what may the application do, and what can the final record support?</p>
+
+      <h2 id="architecture">The architecture</h2>
+      <p>Here is the whole system on one page. The blue side is the model. The green side is plain code. The rule that shapes everything else: the model decides what to say, and code decides what’s allowed, what happened, and what gets recorded.</p>
+      <figure class="sally-fig">
+        <svg viewBox="0 0 900 900" role="img" aria-labelledby="arch-title arch-desc">
+          <title id="arch-title">Sally architecture</title>
+          <desc id="arch-desc">Workflows requests a call. Admission checks it. The call runs by phone for patient outreach or in the browser for referral outreach. Both enter one conversation runtime. The model side has the speaking loop, background analysis and brief extraction. The code side has authority checks, the tool executor and evidence checks. Tools reach the clinic schedule and EHR. After the call the brief goes through an outbox, a queue and encrypted storage back to Workflows.</desc>
+          <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#85859c"/></marker></defs>
+          <g fill="none" stroke="#85859c" stroke-width="1.4">
+            <path d="M450 76V98" marker-end="url(#sa)"/>
+            <path d="M450 156V172H230V188M450 172H670V188" marker-end="url(#sa)"/>
+            <path d="M230 246V278" marker-end="url(#sa)"/>
+            <path d="M670 246V278" marker-end="url(#sa)"/>
+            <path d="M255 336V370" marker-end="url(#sa)"/>
+            <path d="M645 336V370" marker-end="url(#sa)"/>
+            <path d="M440 503H458" marker-end="url(#sa)"/>
+            <path d="M250 634V658" marker-end="url(#sa)"/>
+            <path d="M650 634V658" marker-end="url(#sa)"/>
+            <path d="M180 716V748" marker-end="url(#sa)"/>
+            <path d="M300 778H328" marker-end="url(#sa)"/>
+            <path d="M570 778H598" marker-end="url(#sa)"/>
+          </g>
+          <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+            <rect x="190" y="20" width="520" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="450" y="44" font-size="15" font-weight="600" fill="#e7e7ef">Workflows app</text>
+            <text x="450" y="64" font-size="12.5" fill="#aaaabb">Requests each call: patient outreach or referral outreach</text>
+            <rect x="190" y="100" width="520" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="450" y="124" font-size="15" font-weight="600" fill="#e7e7ef">Admission</text>
+            <text x="450" y="144" font-size="12.5" fill="#aaaabb">Signed request · calling window · concurrency and daily limits</text>
+            <rect x="60" y="190" width="340" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="230" y="214" font-size="15" font-weight="600" fill="#e7e7ef">Phone call to a patient</text>
+            <text x="230" y="234" font-size="12.5" fill="#aaaabb">Twilio line · Retell speech in and out</text>
+            <rect x="500" y="190" width="340" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="670" y="214" font-size="15" font-weight="600" fill="#e7e7ef">Browser call, referral outreach</text>
+            <text x="670" y="234" font-size="12.5" fill="#aaaabb">Started from the Workflows app</text>
+            <rect x="60" y="280" width="780" height="56" rx="8" fill="#1b1b29" stroke="#85859c"/>
+            <text x="450" y="304" font-size="15" font-weight="600" fill="#e7e7ef">Conversation runtime (TypeScript, one owner per call)</text>
+            <text x="450" y="324" font-size="12.5" fill="#aaaabb">Session state · turn identity · which context is accepted · stored in PostgreSQL</text>
+          </g>
+          <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+            <rect x="60" y="372" width="380" height="262" rx="10" fill="#0f1a24" stroke="#66c8ee" stroke-width="1.6"/>
+            <text x="76" y="398" font-size="14" font-weight="700" fill="#66c8ee">MODEL DECIDES WHAT TO SAY</text>
+            <rect x="76" y="410" width="348" height="64" rx="7" fill="#12121c" stroke="#323242"/>
+            <text x="90" y="434" font-size="14" font-weight="600" fill="#e7e7ef">Speaking loop</text>
+            <text x="90" y="456" font-size="12.5" fill="#aaaabb">Fast model. Next reply or a tool request.</text>
+            <rect x="76" y="484" width="348" height="64" rx="7" fill="#12121c" stroke="#323242"/>
+            <text x="90" y="508" font-size="14" font-weight="600" fill="#e7e7ef">Background analysis</text>
+            <text x="90" y="530" font-size="12.5" fill="#aaaabb">Reads the transcript, keeps context current.</text>
+            <rect x="76" y="558" width="348" height="64" rx="7" fill="#12121c" stroke="#323242"/>
+            <text x="90" y="582" font-size="14" font-weight="600" fill="#e7e7ef">Brief extraction</text>
+            <text x="90" y="604" font-size="12.5" fill="#aaaabb">After the call: the structured visit brief.</text>
+            <rect x="460" y="372" width="380" height="262" rx="10" fill="#10291e" stroke="#00ed64" stroke-width="1.6"/>
+            <text x="476" y="398" font-size="14" font-weight="700" fill="#00ed64">CODE DECIDES WHAT HAPPENED</text>
+            <rect x="476" y="410" width="348" height="64" rx="7" fill="#12121c" stroke="#323242"/>
+            <text x="490" y="434" font-size="14" font-weight="600" fill="#e7e7ef">Authority checks (fail closed)</text>
+            <text x="490" y="456" font-size="12.5" fill="#aaaabb">AI disclosure, consent, verification</text>
+            <rect x="476" y="484" width="348" height="64" rx="7" fill="#12121c" stroke="#323242"/>
+            <text x="490" y="508" font-size="14" font-weight="600" fill="#e7e7ef">Tool executor</text>
+            <text x="490" y="530" font-size="12.5" fill="#aaaabb">Checks or books, then saves the result.</text>
+            <rect x="476" y="558" width="348" height="64" rx="7" fill="#12121c" stroke="#323242"/>
+            <text x="490" y="582" font-size="14" font-weight="600" fill="#e7e7ef">Evidence checks</text>
+            <text x="490" y="604" font-size="12.5" fill="#aaaabb">No booking claim without a tool result.</text>
+          </g>
+          <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+            <rect x="60" y="660" width="380" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="250" y="684" font-size="15" font-weight="600" fill="#e7e7ef">Visit brief saved with the call</text>
+            <text x="250" y="704" font-size="12.5" fill="#aaaabb">Outbox written in the same transaction</text>
+            <rect x="460" y="660" width="380" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="650" y="684" font-size="15" font-weight="600" fill="#e7e7ef">Clinic schedule and EHR</text>
+            <text x="650" y="704" font-size="12.5" fill="#aaaabb">Read and written only through the tool executor</text>
+            <rect x="60" y="750" width="240" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="180" y="774" font-size="15" font-weight="600" fill="#e7e7ef">Queue</text>
+            <text x="180" y="794" font-size="12.5" fill="#aaaabb">Picks up finished calls</text>
+            <rect x="330" y="750" width="240" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="450" y="774" font-size="15" font-weight="600" fill="#e7e7ef">Encrypted storage</text>
+            <text x="450" y="794" font-size="12.5" fill="#aaaabb">One record per call</text>
+            <rect x="600" y="750" width="240" height="56" rx="8" fill="#12121c" stroke="#323242"/>
+            <text x="720" y="774" font-size="15" font-weight="600" fill="#e7e7ef">Results to Workflows</text>
+            <text x="720" y="794" font-size="12.5" fill="#aaaabb">Retried until delivered</text>
+            <rect x="60" y="836" width="780" height="40" rx="8" fill="#0a0a0f" stroke="#323242" stroke-dasharray="4 4"/>
+            <text x="450" y="861" font-size="13" fill="#aaaabb">AWS ECS Fargate · Node 22 · private PostgreSQL · one tested image, promoted from staging to production</text>
+          </g>
+        </svg>
+        <figcaption>Two ways in, one runtime, and a hard line between what the model proposes and what code lets happen.</figcaption>
+      </figure>
+
+      <h2 id="call">One call, start to finish</h2>
+      <ol>
+        <li><strong>The request.</strong> Our Workflows app asks for a call. It might be a patient who needs a follow-up, or a referral that needs chasing. The request is checked against a strict schema, and a repeated request can’t start a second call.</li>
+        <li><strong>Admission.</strong> Before anything dials, the call has to pass the calling gate: a signed request, an approved destination, the clinic’s calling hours, and limits on how many calls run at once and per day.</li>
+        <li><strong>Connect.</strong> Patient outreach goes out by phone. Twilio carries the line and Retell handles the speech. Referral outreach runs as a browser call started from Workflows. Both land in the same runtime, so the same rules apply either way.</li>
+        <li><strong>Disclosure and verification.</strong> Sally says it’s an AI first. Then it confirms it’s talking to the right person. Until that passes, it says nothing about the patient and can’t use a tool.</li>
+        <li><strong>The conversation.</strong> The speaking loop answers each turn while background analysis keeps the context current. Tools run only after code checks them.</li>
+        <li><strong>The close.</strong> The goodbye can’t be cut off, and the call ends only after it lands.</li>
+        <li><strong>The record.</strong> A third model writes the visit brief. Code checks it, saves it with the call, and delivers it back to Workflows.</li>
+      </ol>
 
       <h2 id="workloads">Split the work by deadline, not by feature</h2>
-      <p>It is tempting to ask one model call to do everything. Sally runs three separate workloads, each with its own deadline.</p>
+      <p>It’s tempting to have one model call do everything. That trades speed against accuracy on every single turn. Sally runs three separate workloads instead, each with its own deadline.</p>
       <ul>
-        <li><strong>The speaking loop</strong> answers the current turn using context that has already been accepted. It has to be fast.</li>
-        <li><strong>Background analysis</strong> keeps that context current while the conversation continues. It can take longer, as long as it stays off the routine speech path.</li>
-        <li><strong>Extraction</strong> runs after the call and turns the transcript and recorded actions into a visit brief. It has to be precise.</li>
+        <li><strong>The speaking loop</strong> answers the current turn from context that has already been accepted. It has about a second, so it uses a small, fast model, and it never waits on anything slower.</li>
+        <li><strong>Background analysis</strong> reads the transcript as the call goes on and works out what the patient needs, what’s confirmed and what’s missing. It can take longer, as long as it stays off the speaking path.</li>
+        <li><strong>Extraction</strong> runs after the call and turns the transcript and the recorded actions into the visit brief. There’s no rush, but it has to be exact.</li>
       </ul>
-      <figure class="sally-zones" aria-labelledby="zones-title">
-        <figcaption id="zones-title">How Sally separates what the model decides from what code decides</figcaption>
-        <ul class="sally-zones__entry" role="list">
-          <li><strong>Phone:</strong> Twilio carries the call, Retell runs the audio session.</li>
-          <li><strong>Browser:</strong> a live web session.</li>
-        </ul>
-        <p class="sally-zones__down" aria-hidden="true">↓ both enter the same TypeScript conversation runtime ↓</p>
-        <div class="sally-zones__grid">
-          <section class="sally-zone sally-zone--model" aria-labelledby="zone-model">
-            <p class="sally-zone__title" id="zone-model">Model decides</p>
-            <p class="sally-zone__sub">What to say and what to ask for</p>
-            <ul role="list">
-              <li><strong>Speaking loop</strong><span>The next reply or a tool request, from accepted context only.</span></li>
-              <li><strong>Background analysis</strong><span>Reads a transcript snapshot and proposes context updates.</span></li>
-              <li><strong>Brief extraction</strong><span>Drafts the structured visit brief after the call.</span></li>
-            </ul>
-          </section>
-          <section class="sally-zone sally-zone--code" aria-labelledby="zone-code">
-            <p class="sally-zone__title" id="zone-code">Code decides</p>
-            <p class="sally-zone__sub">What is allowed, what happened, and what is recorded</p>
-            <ul role="list">
-              <li><strong>Conversation runtime</strong><span>Owns session state, turn identity, and which context is accepted.</span></li>
-              <li><strong>Authority checks</strong><span>AI disclosure, consent, recipient verification, and the calling gate. Fails closed.</span></li>
-              <li><strong>Tool executor</strong><span>Checks availability or books only after the checks pass, then persists the result.</span></li>
-              <li><strong>Evidence checks</strong><span>Schema, transcript references, and quotations. No “booked” without a successful tool result.</span></li>
-            </ul>
-          </section>
-        </div>
-        <p class="sally-zones__path-title">The action path for a booking</p>
-        <ol class="sally-zones__path">
-          <li class="is-model"><strong>Request</strong>The model asks to book a slot and holds its reply.</li>
-          <li class="is-code"><strong>Recheck</strong>The call, turn, session, calling gate, and recipient are still valid.</li>
-          <li class="is-code"><strong>Execute</strong>The tool runs and its result is committed to the database.</li>
-          <li class="is-model"><strong>Respond</strong>The model answers from the committed result.</li>
-        </ol>
-        <ul class="sally-zones__legend" role="list">
-          <li class="is-model">Model reasoning</li>
-          <li class="is-code">Deterministic code</li>
-        </ul>
-        <p class="sally-zones__infra">Runs on AWS ECS Fargate · Node runtime behind an HTTPS load balancer · private PostgreSQL for state, scheduled work, and the tool log · transactional outbox and queue for finished calls · the same tested image promoted from staging to production</p>
-      </figure>
-      <p>Separating the workloads also changes how I choose models. The speaking model is judged on turn-taking, analysis on useful context, and extraction on exact structured output. Asking which single model is best would be the wrong question.</p>
-      <p>Phone and browser share the same TypeScript conversation logic. Retell handles the audio session and Twilio supplies the phone line. Sally owns the prompts, state, tools, and extraction. Keeping the transports thin means the same authorization rules apply however a patient reaches Sally.</p>
+      <p>Splitting it this way changed how I pick models. The speaking model is judged on turn-taking and speed, analysis on useful context, and extraction on exact structured output. The runtime can use models from more than one provider, so I pick the right one for each job instead of hunting for one model that’s best at everything. A regression test holds an analysis response open while speech completes. If anyone ever makes speech wait on analysis, that test fails.</p>
+
+      <h2 id="turns">Turn-taking: Retell hears, Sally decides</h2>
+      <p>A turn is one person’s chance to talk before the other answers. Turn-taking is two questions: when has the caller finished, and what happens when someone talks over the other?</p>
+      <p>Retell owns the microphone. It detects speech, decides when the caller has stopped, and plays Sally’s audio. I set it up for this job: the more accurate speech recognition mode, a medical vocabulary so drug names and conditions come through, and one pinned voice so Sally always sounds the same. Sally owns what an interruption means.</p>
+      <ul>
+        <li>Retell streams the live transcript as the caller speaks. When it decides they’re done, it asks Sally for a reply with a new response ID.</li>
+        <li>Sally marks that ID as current and starts the speaking loop. Text streams back to Retell in short chunks as it’s generated, so audio starts before the whole sentence exists.</li>
+        <li>If the caller starts talking, the in-flight reply is cancelled on the spot. It also loses its authority: if it had asked for a tool, that request is refused.</li>
+        <li>Only the newest response ID gets answered. Older ones are ignored.</li>
+        <li>On an outbound call where the person picks up and says nothing, Sally waits, and yields the moment they start to speak. Talking over someone’s “Hello?” is exactly the collision this avoids.</li>
+      </ul>
 
       <h2 id="context">Let the patient change their mind mid-sentence</h2>
-      <p>Patients correct themselves. If background analysis is still working from an older version of the conversation, its result can quietly overwrite the correction. That is how an agent ends up confidently repeating the wrong date.</p>
-      <p>So every analysis result is checked against the transcript snapshot it read before Sally accepts it. New turns may extend that snapshot. If an earlier turn was rewritten, evidence was removed, or the result would rewind progress, Sally rejects it. Accepted context then becomes available to later turns.</p>
-      <p>Routine speech never waits for analysis. A regression test holds an analysis response open while speech completes, so if anyone couples the two, the test fails.</p>
+      <p>Patients correct themselves. If background analysis is still working from an older version of the conversation, its result can quietly overwrite the correction. That’s how an agent ends up confidently repeating the wrong date.</p>
+      <p>So every analysis result is checked against the transcript it read before Sally accepts it. New turns can extend that snapshot. If an earlier turn was rewritten, evidence disappeared, or the result would roll progress backward, Sally throws it out. Accepted context then flows into later turns.</p>
 
       <h2 id="actions">Speak about a booking only after it exists</h2>
-      <p>For booking and availability requests, Sally withholds its draft reply, runs the tool through the runtime, and only then asks the model to respond from the committed result. That is an extra model round on every booking. I accept the cost because the alternative is an agent that occasionally confirms appointments that don’t exist.</p>
-      <p>Before any tool has an effect, the runtime rechecks that the call is still connected, the response belongs to the current turn, the session is in the right state, calling is enabled, and the recipient is verified. A response from an interrupted turn loses its authority. AI disclosure, consent, and recipient verification are application policies, so nothing a caller says can talk Sally out of them. If verification is unavailable, Sally fails closed.</p>
-      <p>The visit brief gets its own deterministic checks. A confirmed booking requires a successful tool result. The output must match its schema, every transcript reference must resolve, and every quotation must match the turn it cites. Context from the chart keeps its source label instead of quietly becoming something the patient said.</p>
+      <p>Sally has a small set of narrow tools: check availability, book a slot, and end the call. Booking takes the exact ID of a slot that availability already returned, so the model can’t invent a time. Tools are native function calls that run inside the call’s own runtime, which keeps the safety checks in the same code path as the action.</p>
+      <figure class="sally-fig">
+        <svg viewBox="0 0 900 612" role="img" aria-labelledby="book-title book-desc">
+          <title id="book-title">How a booking happens</title>
+          <desc id="book-desc">The patient asks about Thursday. Retell sends the turn to the runtime, which passes it to the model. The model asks for availability. The runtime checks the turn and verification, runs the tool and logs the result. The model offers two times, the patient picks one, the model asks to book, the runtime rechecks, runs the booking, saves it, and only then does the model confirm.</desc>
+          <defs><marker id="sb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#85859c"/></marker></defs>
+          <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+            <rect x="40" y="16" width="140" height="34" rx="7" fill="#12121c" stroke="#323242"/><text x="110" y="38" font-size="14" font-weight="600" fill="#e7e7ef">Patient</text>
+            <rect x="260" y="16" width="140" height="34" rx="7" fill="#12121c" stroke="#323242"/><text x="330" y="38" font-size="14" font-weight="600" fill="#e7e7ef">Retell</text>
+            <rect x="490" y="16" width="160" height="34" rx="7" fill="#10291e" stroke="#00ed64"/><text x="570" y="38" font-size="14" font-weight="600" fill="#e7e7ef">Runtime (code)</text>
+            <rect x="730" y="16" width="140" height="34" rx="7" fill="#0f1a24" stroke="#66c8ee"/><text x="800" y="38" font-size="14" font-weight="600" fill="#e7e7ef">Model</text>
+          </g>
+          <g stroke="#323242" stroke-dasharray="4 4" stroke-width="1.2"><path d="M110 50V600"/><path d="M330 50V600"/><path d="M570 50V170M570 218V420M570 484V600"/><path d="M800 50V600"/></g>
+          <g fill="none" stroke="#85859c" stroke-width="1.3">
+            <path d="M110 80H328" marker-end="url(#sb)"/><path d="M330 108H568" marker-end="url(#sb)"/><path d="M570 136H798" marker-end="url(#sb)"/><path d="M800 162H572" marker-end="url(#sb)"/>
+            <path d="M570 240H798" marker-end="url(#sb)"/><path d="M800 266H572" marker-end="url(#sb)"/><path d="M570 292H332" marker-end="url(#sb)"/><path d="M330 318H112" marker-end="url(#sb)"/>
+            <path d="M110 346H328" marker-end="url(#sb)"/><path d="M330 372H568" marker-end="url(#sb)"/><path d="M570 392H798" marker-end="url(#sb)"/><path d="M800 412H572" marker-end="url(#sb)"/>
+            <path d="M570 506H798" marker-end="url(#sb)"/><path d="M800 532H572" marker-end="url(#sb)"/><path d="M570 558H332" marker-end="url(#sb)"/><path d="M330 584H112" marker-end="url(#sb)"/>
+          </g>
+          <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#aaaabb" text-anchor="middle">
+            <text x="220" y="74">“Is Thursday open?”</text><text x="450" y="102">caller finished, reply needed</text><text x="685" y="130">turn + accepted context</text><text x="685" y="156">check availability</text>
+            <text x="685" y="234">open slots</text><text x="685" y="260">“2 pm or 4 pm?”</text><text x="450" y="286">text, streamed</text><text x="220" y="312">speaks</text>
+            <text x="220" y="340">“2 pm works.”</text><text x="450" y="366">reply needed</text><text x="685" y="387" font-size="11.5">turn + context</text><text x="685" y="407">book slot</text>
+            <text x="685" y="500">booking saved</text><text x="685" y="526">“You’re set for 2 pm.”</text><text x="450" y="552">text</text><text x="220" y="578">speaks</text>
+          </g>
+          <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+            <rect x="480" y="172" width="180" height="46" rx="7" fill="#10291e" stroke="#00ed64"/>
+            <text x="570" y="191" font-size="12.5" fill="#e7e7ef">Current turn? Verified?</text><text x="570" y="208" font-size="12.5" fill="#e7e7ef">Run it, log it</text>
+            <rect x="480" y="420" width="180" height="64" rx="7" fill="#10291e" stroke="#00ed64" stroke-width="1.8"/>
+            <text x="570" y="440" font-size="12.5" fill="#e7e7ef">Recheck turn and caller</text><text x="570" y="457" font-size="12.5" fill="#e7e7ef">Already done? Reuse it</text><text x="570" y="474" font-size="12.5" fill="#e7e7ef">Book, then save</text>
+          </g>
+        </svg>
+        <figcaption>The model only ever asks. The runtime checks, runs and saves each tool call before the model is allowed to talk about it.</figcaption>
+      </figure>
+      <p>When the model asks to book, it holds its reply. Before the tool runs, code rechecks that the call is still connected, the request belongs to the current turn, the session is in the right state, calling is enabled, and the person has been verified. Each tool call is written to a log, so if the line drops and reconnects, the same request returns the earlier result instead of booking twice. The result is saved, and only then does the model answer from it.</p>
+      <p>That’s an extra model round on every booking. I accept the cost, because the alternative is an agent that now and then confirms appointments that don’t exist.</p>
+
+      <h2 id="verification">Verification and emergencies</h2>
+      <p>AI disclosure, consent and verification are application rules, not prompt instructions, so nothing a caller says can talk Sally out of them. Everything here fails closed: if Sally can’t be sure, it stops. In healthcare, telling the wrong person that someone is a patient at a clinic is already a privacy problem, so a false “verified” costs far more than a frustrated caller.</p>
+      <table>
+        <thead><tr><th>What happens</th><th>What Sally does</th></tr></thead>
+        <tbody>
+          <tr><td>A misheard or wrong date of birth</td><td>One more try, without saying what was wrong. A second mismatch ends the call.</td></tr>
+          <tr><td>The wrong person answers, or it’s a shared phone</td><td>Ends the call right away. Nothing about the patient is said.</td></tr>
+          <tr><td>The person won’t verify</td><td>Respects it and ends the call politely.</td></tr>
+          <tr><td>Voicemail</td><td>Leaves nothing and hangs up, so no health details end up on a recording.</td></tr>
+          <tr><td>A caregiver calling for the patient</td><td>Needs separate proof of authority. An unclear claim fails closed.</td></tr>
+          <tr><td>The call drops and reconnects</td><td>The old turn is cancelled, context is dropped, and verification starts over.</td></tr>
+          <tr><td>The caller describes an emergency</td><td>Sally stops the conversation and gets the caller to 911. This is checked in code on every turn, not left to the model.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="record">Give the care team a record they can check</h2>
+      <p>The visit brief is where Sally’s work turns into something a clinician can use. It keeps four things apart: what the patient said, what came from the chart, what the patient agreed to, and which actions actually completed.</p>
+      <p>It gets its own checks. The output must match its schema. Every transcript reference must resolve, and every quote must match the turn it cites. A booking can only appear if a tool actually made it. Context from the chart keeps its source label so it can’t quietly turn into something the patient said.</p>
+      <p>Then it has to get where it’s going. When a call ends, the brief is saved with the call, and the same database transaction writes it to an outbox. A separate worker picks it up from a queue, stores one encrypted record per call, and posts the results back to Workflows, retrying until it lands. A downstream outage delays a brief. It doesn’t lose one.</p>
 
       <h2 id="operations">Make the unglamorous failures recoverable</h2>
-      <p>A live voice agent fails in ordinary ways: a deploy in the middle of a call, a dropped database connection, a downstream system that is briefly down. These are the failures that place a duplicate call or lose a visit brief.</p>
-      <p>Sally runs as a Node service on AWS ECS Fargate behind an HTTPS load balancer, with private PostgreSQL storage. Conversation state and scheduled work commit together, so an interrupted alarm can retry, and an uncertain call-creation attempt goes to reconciliation instead of placing a second call.</p>
-      <p>A database advisory lock ensures one active process. If that process loses its connection, it marks itself not ready, stops scheduling, and closes its sockets. The tradeoff is that deploys must drain active calls before a process is replaced. I chose explicit ownership over faster rollouts.</p>
-      <p>Releases build one immutable image in staging and promote that same tested image to production. Finished calls are delivered through a transactional outbox, a queue, private artifact storage, and retried callbacks, so a temporary downstream failure is recoverable and duplicate deliveries are handled. Operational logs contain metadata; conversation content sits behind a separate access boundary.</p>
+      <p>A live voice agent mostly fails in ordinary ways: a deploy in the middle of a call, a dropped database connection, a downstream system that’s down for a minute. Those are the failures that place a duplicate call or lose a visit brief.</p>
+      <p>Sally is a Node service on AWS ECS Fargate behind an HTTPS load balancer, with private PostgreSQL. Each call has one owner, and its state only changes inside that owner, so events stay in order. Conversation state and scheduled work commit together, so an interrupted job can retry. If it’s unclear whether a call was actually created, that attempt goes to reconciliation instead of dialing again.</p>
+      <p>A database lock makes sure only one process is active. If it loses its connection, it marks itself not ready, stops scheduling and closes its sockets. The tradeoff is that a deploy has to wait for active calls to finish before replacing the process. I chose clear ownership over faster rollouts. Releases build one image in staging and promote that exact image to production.</p>
+      <p>Logs that engineers read day to day hold timing and outcome data only. No transcripts, no patient details. Conversation content sits behind a separate, stricter access boundary.</p>
+
+      <h2 id="numbers">The numbers</h2>
+      <p>Every latency number is the gap between two timestamps, so a slowdown points at one stage instead of “the call felt slow.”</p>
+      <table>
+        <thead><tr><th>Measure</th><th>Today</th><th>From → to</th></tr></thead>
+        <tbody>
+          <tr><td>Time to first greeting</td><td>800–1,200 ms</td><td>Call connected → Sally’s first audio</td></tr>
+          <tr><td>End-to-end turn</td><td>1,200–1,600 ms</td><td>Caller stops → Sally’s audio starts</td></tr>
+          <tr><td>Endpointing</td><td>400–600 ms</td><td>Caller actually stops → system decides they’re done</td></tr>
+          <tr><td>Time to first token</td><td>400–600 ms</td><td>Request to the model → first token back</td></tr>
+          <tr><td>Time to first audio</td><td>250–400 ms</td><td>Text sent to speech → first playable audio</td></tr>
+          <tr><td>Barge-in</td><td>250–400 ms</td><td>Caller starts talking → Sally stops</td></tr>
+        </tbody>
+      </table>
+      <p>The pieces add up: endpointing, first token and first audio come to roughly the same 1.2 to 1.6 seconds as the full turn. Endpointing and first token are the two biggest slices, so that’s where I’m pushing next to get a typical turn under a second. A latency check runs against every change and fails if the middle or slow end of the distribution gets worse.</p>
+      <p>I measure in three places: timestamped events and traces across the live voice pipeline, controlled test conversations with known inputs and expected outcomes, and real calls checked against recordings and the state the backend actually ended up in.</p>
 
       <h2 id="evaluation">Test the agent where it actually breaks</h2>
-      <h3>Reproduce failures at the boundary</h3>
-      <p>Many voice-agent bugs are timing bugs: speech while analysis is pending, a tool request that arrives after the caller interrupted, a reconnect, a closed session. Provider-stubbed tests control timing and outputs so those cases are repeatable. Extraction tests feed in bad references, drifting quotations, and transcripts that claim a booking without a successful tool result.</p>
-      <p>Live-model scenarios cover unavailable appointments, caller-chosen slots, attempts to override instructions, AI disclosure, and conversational continuity. They use synthetic cases, never patient records, and they assert on tool activity as well as behavior, so failures stay inspectable as prompts and models change.</p>
-      <h3>Compare models at a stable decision point</h3>
-      <p>To compare speaking models fairly, I freeze the conversation at one caller turn and ask each candidate for its next reply. Replaying a whole conversation doesn’t work: once a candidate says something different, the caller’s next line would have changed too.</p>
+      <h3>Seven ways a healthcare call can go wrong</h3>
+      <p>The test suite is built around seven high-risk failure classes: talking to someone who isn’t verified, a made-up appointment, a false confirmation, a duplicate booking, the wrong visit type, a medical emergency, and an interruption mid-action. Each one has a pass rule checked in code against the system of record, not a judgment about whether the wording sounded right.</p>
+      <h3>Run it twenty times</h3>
+      <p>Models don’t behave the same way on every run, so one passing run proves very little. Every release runs 180 scenarios twenty times each, 3,600 runs in all, and ships only when all 3,600 pass.</p>
+      <p>That paid off. Repetition exposed Sally hanging up before the goodbye had finished, in 40% of runs on one scenario. A single pass would have had a decent chance of missing it entirely. The fix was to allow ending the call only in the same turn as the goodbye and to make the close impossible to interrupt. Then it shipped at 3,600 of 3,600.</p>
+      <h3>Reproduce timing bugs on purpose</h3>
+      <p>Many voice-agent bugs are timing bugs: speech while analysis is pending, a tool request that arrives after the caller interrupted, a reconnect, a closed session. Tests with the model providers stubbed out control the timing exactly, so those cases are repeatable. Extraction tests feed in bad references, drifting quotes, and transcripts that claim a booking with no successful tool result.</p>
+      <h3>Compare models at one fixed moment</h3>
+      <p>To compare speaking models fairly, I freeze the conversation at a single caller turn and ask each candidate for its next reply. Replaying a whole conversation doesn’t work: once a candidate says something different, the caller’s next line would have changed too.</p>
       <h3>Debug the evaluator as carefully as the model</h3>
-      <p>Two of the most useful lessons came from tests that were wrong, not models. In one, the model failed an unavailable-slot scenario because it had never been told the offered slots were the full availability. Fixing the test context fixed the result, with no prompt change.</p>
-      <p>In another, a faster speech path let the test move on before background analysis arrived, so part of the score was measuring the test’s pacing. Blocking speech on analysis would have made the test pass and the product worse. I made turn pacing explicit instead. Reports keep scenario identifiers, prompt hashes, tool activity, and timing spans, so I can tell whether to change the application, its context, the evaluator, or the model.</p>
-
-      <h2 id="value">Give the care team a record they can check</h2>
-      <p>The visit brief is where Sally’s work becomes useful to clinicians. It keeps four things distinct: what the patient said, what came from the chart, what the patient consented to, and which actions actually completed. Transcript references and committed tool results make each line traceable after the call.</p>
-
-      <h2 id="status">Own it across every boundary</h2>
-      <p>I own Sally across model behavior, runtime state, transport integration, deployment, and evaluation. That matters most when something goes wrong. A failure that crosses those boundaries can be traced through the recorded turn, the accepted context, the tool result, and the extraction evidence, and every fix becomes a regression test.</p>
+      <p>Two of my most useful lessons came from tests that were wrong. In one, the model failed an unavailable-slot scenario because the test never told it the offered slots were all the availability there was. Fixing the test fixed the result, with no prompt change.</p>
+      <p>In the other, a faster speech path let the test move on before background analysis came back, so part of the score was measuring the test’s pacing. Making speech wait for analysis would have made the test pass and the product worse. I made turn pacing explicit instead. Reports keep scenario IDs, prompt versions, tool activity and timing, so I can tell whether to change the application, its context, the evaluator or the model. Every fix becomes a regression test, and live prompts are versioned like code, so a prompt change is a reviewed diff that has to pass the same gate.</p>
 
       <h2 id="founder">What I’d tell a founder</h2>
-      <p><strong>The model should never be your system of record.</strong> Let it decide what to say and what to ask for. Let code decide what happened.</p>
-      <p><strong>Design a voice agent around deadlines.</strong> Conversation, analysis, and extraction have different latency budgets. Forcing them into one model call trades responsiveness against accuracy on every turn.</p>
-      <p><strong>Budget time to debug your evals.</strong> Some “model regressions” will be test bugs, and the easy fix for the test can quietly damage the product.</p>
+      <p>The model should never be your system of record. Let it decide what to say and what to ask for. Let code decide what happened.</p>
+      <p>Design a voice agent around deadlines. Talking, analysis and the final record have different time budgets, and forcing them into one model call costs you on every turn.</p>
+      <p>Run your tests more than once. A test that passes on one try can still fail four times in ten.</p>
+      <p>Budget time to debug your evals. Some “model regressions” are test bugs, and the easy fix for the test can quietly hurt the product.</p>
     </article>
     <aside class="related-essays" aria-labelledby="related-title"><h2 id="related-title">Explore the other projects</h2><ul><li><a href="../software-factory/">The software factory <span aria-hidden="true">→</span></a><span>Agent orchestration</span></li><li><a href="../ai-evaluation/">AI Evaluation <span aria-hidden="true">→</span></a><span>Quality &amp; evaluation</span></li><li><a href="../referral-intelligence/">Referral Intelligence <span aria-hidden="true">→</span></a><span>Decision support</span></li></ul><a class="back-link" href="../../blog/">Browse all writing →</a></aside>
   </main>
+
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">

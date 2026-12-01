@@ -146,3 +146,16 @@
 @media (max-width: 420px) {
   .sally-zones__path { grid-template-columns: 1fr; }
 }
+
+/* Essay v3: SVG figures and tables */
+.sally-fig { margin: 2rem 0 2.2rem; padding: 18px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.sally-fig svg { display: block; width: 100%; height: auto; }
+.sally-fig figcaption { margin: 14px 0 0; color: var(--muted); font-size: .85rem; text-align: center; }
+.case-study table { width: 100%; margin: 1.4rem 0 1.8rem; border-collapse: collapse; font-size: .9rem; }
+.case-study th, .case-study td { padding: 10px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.case-study th { color: var(--text); font-family: var(--mono); font-size: .78rem; font-weight: 700; }
+.case-study td { color: var(--muted); }
+.case-study td:first-child { color: var(--text); }
+.case-study ol li, .case-study ul li { margin-bottom: .55rem; }
+@media (max-width: 640px) { .sally-fig { padding: 10px; } .case-study table { font-size: .82rem; } }
+@media (max-width: 640px) { .sally-fig { overflow-x: auto; } .sally-fig svg { min-width: 640px; } }
