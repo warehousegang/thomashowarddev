@@ -3,12 +3,216 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How Thomas Howard built Referral Intelligence, a production specialist-ranking service that explains every score, exposes missing evidence, and abstains when evidence falls short.">
+  <meta name="description" content="How Thomas Howard is building Referral Intelligence at Snap eHealth: a specialist-ranking engine that explains every score, abstains when evidence is thin, and draws provider quality from claims.">
   <meta name="theme-color" content="#0a0a0f">
   <title>Building Referral Intelligence: ranking with reasons | Thomas Howard</title>
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
-  <link rel="stylesheet" href="../evidence-flow.css?v=production-audit-1">
+  <style>
+    /* Referral Intelligence brand, scoped to this page. */
+    .ri {
+      --ri-deep: #06302b;
+      --ri-teal: #0d4a41;
+      --ri-sea: #136456;
+      --ri-lime: #c6f26a;
+      --ri-mint: #9fdcc6;
+      --ri-ink: #eaf6f2;
+      --ri-line: rgba(159, 220, 198, .28);
+      --ri-panel: rgba(6, 48, 43, .55);
+    }
+
+    /* Hero */
+    .ri-hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+      margin: 8px 0 40px;
+      padding: 40px 40px 44px;
+      border-radius: 18px;
+      color: var(--ri-ink);
+      background:
+        radial-gradient(120% 90% at 100% 0%, #1b7a66 0%, rgba(27,122,102,0) 55%),
+        linear-gradient(150deg, #0a3f38 0%, var(--ri-deep) 60%, #041f1c 100%);
+      border: 1px solid var(--ri-line);
+    }
+    .ri-hero__brand { margin: 0 0 28px; font-size: .8rem; letter-spacing: .02em; color: var(--ri-mint); }
+    .ri-hero__brand b { color: var(--ri-ink); font-weight: 600; }
+    .ri-hero__brand span { opacity: .55; margin: 0 8px; }
+    .ri-hero__label { margin: 0 0 6px; font-size: .82rem; color: var(--ri-mint); }
+    .ri-hero__mark {
+      margin: 0;
+      font-size: clamp(4.5rem, 13vw, 7.5rem);
+      line-height: .95;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: var(--ri-ink);
+    }
+    .ri-hero__mark i { font-style: normal; color: var(--ri-lime); }
+    .ri-hero__tag {
+      margin: 22px 0 14px;
+      font-size: clamp(1.45rem, 3.4vw, 1.95rem);
+      line-height: 1.2;
+      font-weight: 600;
+      color: var(--ri-ink);
+    }
+    .reading .ri-hero__lede { margin: 0; max-width: 34em; color: #c4e2d8; font-size: .98rem; line-height: 1.7; }
+    .ri-hero__visual { position: relative; display: grid; justify-items: center; gap: 18px; }
+    .ri-pill {
+      padding: 10px 18px;
+      border: 1px solid var(--ri-line);
+      border-radius: 12px;
+      background: var(--ri-panel);
+      color: var(--ri-ink);
+      font-size: .85rem;
+      white-space: nowrap;
+    }
+    .ri-orb {
+      display: grid;
+      place-items: center;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: var(--ri-lime);
+      color: #06302b;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      box-shadow: 0 0 0 14px rgba(198,242,106,.12), 0 0 0 30px rgba(198,242,106,.05);
+    }
+    .ri-hero__visual::before {
+      content: "";
+      position: absolute;
+      top: 22px; bottom: 22px; left: 50%;
+      border-left: 1px dashed var(--ri-line);
+      z-index: 0;
+    }
+    .ri-hero__visual > * { position: relative; z-index: 1; }
+    .ri-status {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--ri-ink);
+      color: var(--ri-deep);
+      font-size: .82rem;
+      font-weight: 600;
+    }
+
+    /* Facts strip in brand colors */
+    .ri .case-facts { border-color: var(--ri-line); }
+    .ri .case-facts dt, .ri .case-summary__title, .ri .case-diagram figcaption { color: var(--ri-mint); }
+    .ri .case-summary { border-left-color: var(--ri-lime); }
+
+    /* Diagram system */
+    .ri .case-diagram { border-color: var(--ri-line); background: linear-gradient(180deg, #0b2724 0%, var(--surface) 100%); }
+    .rd { display: grid; gap: 14px; font-size: .86rem; line-height: 1.5; }
+    .rd-box {
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--ri-line);
+      border-radius: 10px;
+      background: rgba(10, 30, 28, .6);
+    }
+    .rd-box strong { display: block; color: var(--text); font-size: .9rem; margin-bottom: 2px; }
+    .reading .rd-box p, .rd-box span { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+    .rd-box--key { border: 2px solid var(--ri-lime); background: rgba(198, 242, 106, .08); }
+    .rd-box--warn { border: 2px solid #f0b45a; background: rgba(240, 180, 90, .08); }
+    .rd-zone {
+      padding: 14px;
+      border: 1px solid var(--ri-line);
+      border-radius: 12px;
+      background: rgba(19, 100, 86, .12);
+    }
+    .rd-zone__name { margin: 0 0 12px; color: var(--ri-mint); font-size: .8rem; font-weight: 600; }
+    .reading .rd-zone__name { margin-bottom: 12px; }
+    .rd-zone > .rd-zone__name { grid-column: 1 / -1; }
+    .rd-arrow { display: grid; place-items: center; color: var(--ri-mint); font-size: 1rem; line-height: 1; }
+    .rd-note { color: var(--subtle); font-size: .78rem; }
+    .reading .rd-note { margin: 0; }
+
+    /* 1. Boundary */
+    .rd-boundary { grid-template-columns: minmax(0, 2.2fr) auto minmax(0, 1fr); align-items: stretch; }
+    .rd-boundary .rd-zone { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rd-boundary .rd-outside { display: grid; gap: 12px; align-content: center; }
+
+    /* 2. Assessment */
+    .rd-assess { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    .rd-steps { display: grid; gap: 8px; counter-reset: rdstep; }
+    .rd-steps .rd-box { position: relative; padding-left: 40px; }
+    .rd-steps .rd-box::before {
+      counter-increment: rdstep;
+      content: counter(rdstep);
+      position: absolute; left: 12px; top: 12px;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--ri-sea); color: var(--ri-ink);
+      font-size: .7rem; font-weight: 700;
+    }
+    .rd-steps .rd-box--key::before { background: var(--ri-lime); color: var(--ri-deep); }
+    .rd-ports { display: grid; gap: 8px; }
+    .rd-ports code { display: block; margin-bottom: 2px; color: var(--ri-lime); font-size: .82rem; background: none; padding: 0; }
+
+    /* 3. Gate */
+    .rd-gate { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+    .rd-checks { display: grid; gap: 6px; }
+    .rd-checks .rd-box { padding: 9px 14px; display: flex; gap: 10px; align-items: baseline; }
+    .rd-checks .rd-box b { color: var(--ri-lime); font-weight: 600; }
+    .rd-outcomes { display: grid; gap: 12px; }
+
+    /* 4. Quality pipeline */
+    .rd-pipe { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .rd-pipe .rd-box strong { font-size: .86rem; }
+    .rd-pipe-out { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; }
+
+    /* 5. Architecture */
+    .rd-lane { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .rd-lane--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rd-db { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: center; }
+    .rd-db .rd-arrow { font-size: .78rem; gap: 2px; }
+
+    /* 6. Roadmap */
+    .rd-road { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: stretch; }
+    .rd-road .rd-box ul { margin: 6px 0 0; padding-left: 16px; }
+    .reading .rd-road .rd-box li { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .rd-ready {
+      display: grid; place-items: center; align-content: center; gap: 4px;
+      min-width: 112px; max-width: 140px; padding: 12px;
+      border-radius: 12px; background: var(--ri-lime); color: var(--ri-deep);
+      text-align: center; font-weight: 700; font-size: .9rem; line-height: 1.3;
+    }
+    .rd-ready small { font-weight: 600; font-size: .78rem; }
+
+    /* Tables */
+    .ri-table-wrap { overflow-x: auto; margin: 24px 0 28px; border: 1px solid var(--rule); border-radius: 10px; }
+    .ri-table { width: 100%; border-collapse: collapse; font-size: .86rem; line-height: 1.55; }
+    .ri-table th, .ri-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+    .ri-table th { color: var(--ri-mint); font-weight: 600; background: var(--surface); white-space: nowrap; }
+    .ri-table td { color: var(--muted); }
+    .ri-table td:first-child { color: var(--text); }
+    .ri-table tr:last-child td { border-bottom: 0; }
+    .ri-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ri-table tr.total td { color: var(--text); font-weight: 700; background: rgba(198,242,106,.06); }
+
+    @media (max-width: 760px) {
+      .ri-hero { grid-template-columns: 1fr; padding: 28px 22px 32px; }
+      .ri-hero__visual { grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: stretch; gap: 10px; }
+      .ri-hero__visual::before { top: 50%; bottom: auto; left: 0; right: 0; border-left: 0; border-top: 1px dashed var(--ri-line); }
+      .ri-pill { text-align: center; white-space: normal; font-size: .78rem; padding: 8px 10px; }
+      .ri-orb { width: 88px; height: 88px; font-size: 1.6rem; box-shadow: 0 0 0 8px rgba(198,242,106,.12); }
+      .rd-boundary, .rd-assess, .rd-gate, .rd-pipe-out, .rd-db { grid-template-columns: 1fr; }
+      .rd-boundary .rd-zone, .rd-lane, .rd-lane--3 { grid-template-columns: 1fr 1fr; }
+      .rd-pipe { grid-template-columns: 1fr 1fr; }
+      .rd-road { grid-template-columns: 1fr 1fr; }
+      .rd-ready { grid-column: 1 / -1; }
+      .rd-arrow--side { transform: rotate(90deg); }
+    }
+    @media (max-width: 420px) {
+      .rd-boundary .rd-zone, .rd-lane, .rd-lane--3, .rd-pipe, .rd-road { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,87 +228,292 @@
   </header>
   <main id="main" class="site">
     <a class="back-link" href="../">← All projects</a>
-    <article class="reading case-study">
+    <article class="reading case-study ri">
+
+      <section class="ri-hero" aria-label="Referral Intelligence">
+        <div>
+          <p class="ri-hero__brand"><b>Snap eHealth</b><span aria-hidden="true">|</span>RI</p>
+          <p class="ri-hero__label">Referral Intelligence</p>
+          <p class="ri-hero__mark" aria-hidden="true">RI<i>.</i></p>
+          <p class="ri-hero__tag">The right context.<br>A clearer referral.</p>
+          <p class="ri-hero__lede">Connect the care journey to the right specialist. RI brings patient history and specialist performance together so coordinators can compare options and understand the next step.</p>
+          <span class="ri-status">In development · ready mid-January 2027</span>
+        </div>
+        <div class="ri-hero__visual" aria-hidden="true">
+          <div class="ri-pill">Patient context</div>
+          <div class="ri-orb">RI</div>
+          <div class="ri-pill">Specialist insight</div>
+        </div>
+      </section>
+
       <p class="eyebrow">Project essay</p>
       <h1>Building Referral Intelligence: ranking with reasons</h1>
-      <p class="deck">A production specialist-ranking system at Snap eHealth that shows its reasons, admits when evidence is thin, and never takes action on its own.</p>
-      <p class="meta">Thomas Howard · 6 min read</p>
+      <p class="deck">A specialist-ranking engine at Snap eHealth that shows its reasons, admits when evidence is thin, and never acts on its own. Its next chapter is claims: the patient's history, and a provider quality score Snap builds itself.</p>
+      <p class="meta">Thomas Howard · 10 min read</p>
       <dl class="case-facts">
-        <div><dt>My role</dt><dd>Architecture &amp; service implementation</dd></div>
-        <div><dt>Focus</dt><dd>Python · Explainable ranking · ML data design</dd></div>
-        <div><dt>Project stage</dt><dd>Live production · Decision support</dd></div>
+        <div><dt>My role</dt><dd>Architecture &amp; implementation</dd></div>
+        <div><dt>Focus</dt><dd>Python · Explainable ranking · Claims-derived provider quality</dd></div>
+        <div><dt>Project stage</dt><dd>In development · Ready mid-January 2027</dd></div>
       </dl>
       <aside class="case-summary" aria-label="At a glance">
         <p class="case-summary__title">At a glance</p>
         <dl>
-          <div><dt>The problem</dt><dd>Choosing a specialist for a referral means weighing incomplete, uneven evidence. A ranking that hides its reasoning, or treats missing data as good data, sends patients to the wrong place with false confidence.</dd></div>
-          <div><dt>What I built</dt><dd>A production ranking service that scores specialist candidates with explicit weights, explains every point, reports what evidence is missing, and withholds a recommendation when the evidence falls short.</dd></div>
-          <div><dt>Why it matters</dt><dd>The consuming workflow can show why a specialist was suggested and route a weak recommendation to a person for review instead of letting it quietly become a referral.</dd></div>
+          <div><dt>The problem</dt><dd>Choosing a specialist means weighing incomplete, uneven evidence. A ranking that hides its reasoning, or treats missing data as good data, sends patients to the wrong place with false confidence.</dd></div>
+          <div><dt>What I’m building</dt><dd>A ranking engine inside Snap Workflows that scores candidates with explicit weights, explains every point, reports what evidence is missing, and withholds a recommendation when the evidence falls short.</dd></div>
+          <div><dt>Where it is going</dt><dd>Real evidence from CMS claims and customer provider directories, and a provider quality score Snap derives from those claims instead of licensing one.</dd></div>
           <div><dt>The decision I’d defend</dt><dd>Missing signals earn zero points and their weight is not handed to other signals. Some providers score lower as a result, but a sparse profile can never look complete.</dd></div>
         </dl>
       </aside>
-      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#boundary">Scores don’t act</a></li><li><a href="#ranking">Explain every point</a></li><li><a href="#missing-evidence">Missing isn’t good</a></li><li><a href="#abstention">“Not enough evidence”</a></li><li><a href="#verification">Prove nothing changed</a></li><li><a href="#prediction">Ranking isn’t prediction</a></li><li><a href="#status">Every failure has an answer</a></li><li><a href="#founder-lessons">What I’d tell a founder</a></li></ul></nav>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#boundary">Scores don’t act</a></li><li><a href="#assessment">One assessment</a></li><li><a href="#ranking">Explain every point</a></li><li><a href="#abstention">“Not enough evidence”</a></li><li><a href="#claims">Claims as evidence</a></li><li><a href="#quality">Quality from claims</a></li><li><a href="#architecture">Proposed architecture</a></li><li><a href="#models">Models at the edges</a></li><li><a href="#verification">Prove nothing changed</a></li><li><a href="#roadmap">Road to January</a></li><li><a href="#founder-lessons">What I’d tell a founder</a></li></ul></nav>
+
       <p>When a patient needs a specialist, someone has to pick one. The evidence behind that choice is rarely complete: quality data for one provider, volume for another, no network information for a third. A system that turns this into a single confident number can send a patient to the wrong place, and nobody can say why.</p>
-      <p>I architect, implement, and operate Referral Intelligence, Snap eHealth’s production physician-recommendation system. It ranks specialist candidates, explains the factors behind each result, and withholds a recommendation when the evidence does not meet the eligibility policy. The hard part is making incomplete data useful while keeping the calculation, the gaps, and the authority to act visible.</p>
+      <p>Referral Intelligence ranks specialist candidates, explains the factors behind each result, and withholds a recommendation when the evidence does not meet the eligibility policy. The hard part has always been making incomplete data useful while keeping the calculation, the gaps and the authority to act visible. The next hard part is feeding it real claims without weakening any of that.</p>
 
       <h2 id="boundary">A score should never carry permission to act</h2>
-      <p>The risk with any recommendation engine is scope creep. Once it is wired into the workflow, a change to a scoring rule can start to behave like a change to who gets referred where, with no human decision in between.</p>
-      <p>The engine began inside Snap Workflows. I designed its extraction into a standalone Python package behind an authenticated FastAPI interface. Domain contracts and scoring rules live apart from HTTP validation and data adapters, and the ranker only sees normalized models, never vendor payloads or web-framework objects.</p>
-      <p>That boundary gives the service one job: assess and explain the candidates. Workflows keeps user sessions, operational queues, specialist selection, authorization, and EHR writes. A scoring change cannot acquire permission to act on a referral.</p>
-      <figure class="case-diagram evidence-architecture" aria-labelledby="referral-architecture-title">
-        <figcaption id="referral-architecture-title">From referral evidence to an explained recommendation</figcaption>
-        <ol class="evidence-flow" role="list">
-          <li><strong>Referral &amp; provider evidence</strong><p>Receive referral context and provider evidence through the assessment contract.</p></li>
-          <li><strong>Normalization &amp; validation</strong><p>Convert source records into domain models; reject invalid values and retain unavailable or mismatched evidence.</p></li>
-          <li><strong>Deterministic weighted ranking</strong><p>Compute normalized contributions and order candidates with an explicit tie-break.</p></li>
-          <li><strong>Coverage &amp; eligibility checks</strong><p>Evaluate missing signals, quality evidence, sample-size confidence, and confirmed network compatibility.</p></li>
-          <li><strong>Explainable candidate assessment</strong><p>Return the ranked candidates, earned points, explanations, coverage, and recommendation reasons.</p></li>
-          <li><strong>Recommendation or abstention</strong><p>Recommend only when the top candidate meets the criteria; otherwise retain the assessment for review.</p></li>
-        </ol>
-        <p class="evidence-architecture__note"><strong>Outside this service:</strong> Workflows owns user authorization, selection, workflow state, and EHR writes. The assessment supplies evidence for that authorized workflow.</p>
+      <p>The risk with any recommendation engine is scope creep. Once it is wired into a workflow, a change to a scoring rule can start to behave like a change to who gets referred where, with no human decision in between.</p>
+      <p>The engine began inside Snap Workflows. I first pulled it out into a standalone Python service behind its own authenticated API, so the line between scoring and acting would be impossible to blur. That taught me exactly where the seams were: domain contracts and scoring rules on one side, HTTP validation and data adapters on the other, and a ranker that only ever sees normalized models.</p>
+      <p>Then I moved it back. A second service meant a second deployment, a second set of credentials and a network hop on every assessment, all to protect a boundary that code can enforce just as well. Referral Intelligence now lives inside Workflows as its own module, called in-process.</p>
+      <p>The boundary survived the move because it is checked, not remembered. An architecture test fails the build if the RI module imports anything beyond the shared domain types and itself. Settings, audit calls and anything that touches a session stay in the callers.</p>
+
+      <figure class="case-diagram" aria-labelledby="dia-boundary">
+        <figcaption id="dia-boundary">RI assesses; Workflows and people decide</figcaption>
+        <div class="rd rd-boundary">
+          <div class="rd-zone">
+            <p class="rd-zone__name">Snap Workflows</p>
+            <div class="rd-box"><strong>Referral API and app</strong><span>Calls RI in-process, wires the data adapters, writes the audit event</span></div>
+            <div class="rd-box"><strong>Workflows keeps</strong><span>Sessions, queues, user authorization, specialist selection, EHR writeback</span></div>
+            <div class="rd-box rd-box--key"><strong>Referral Intelligence</strong><span>Ranks, explains, abstains. Imports only the core domain. No HTTP, adapters or EHR access.</span></div>
+            <div class="rd-box"><strong>Architecture check</strong><span>Fails the build if RI imports anything else</span></div>
+          </div>
+          <div class="rd-arrow rd-arrow--side" aria-hidden="true">→</div>
+          <div class="rd-outside">
+            <div class="rd-box"><strong>Care coordinator</strong><span>Sees the ranked list and chooses</span></div>
+            <div class="rd-box"><strong>EHR</strong><span>Written by Workflows, never by RI</span></div>
+          </div>
+        </div>
       </figure>
-      <p>The tradeoff is an extra service to run. In return, the package can be tested on its own and its contracts can evolve independently.</p>
+      <p>Workflows keeps everything with authority. A care coordinator sees the ranked list and chooses. A scoring change cannot acquire permission to act on a referral, and the tradeoff of shipping the two together buys one deployment, one runtime and one place to look when something goes wrong.</p>
+
+      <h2 id="assessment">How one assessment runs</h2>
+      <p>An assessment takes a patient and a referral and returns every candidate ranked, with reasons, plus at most one recommended specialist. It reads evidence through three ports and never sees a vendor payload or a web request.</p>
+
+      <figure class="case-diagram" aria-labelledby="dia-assess">
+        <figcaption id="dia-assess">Three ports feed the evidence; the rules only see domain models</figcaption>
+        <div class="rd rd-assess">
+          <ol class="rd-steps" role="list" style="list-style:none;margin:0;padding:0">
+            <li class="rd-box"><strong>Take the referral</strong><span>Specialty, condition and reason, sent by Workflows</span></li>
+            <li class="rd-box"><strong>Get patient context</strong><span>Plan, network, diagnoses, dated care events, prior specialists</span></li>
+            <li class="rd-box"><strong>Get candidate specialists</strong><span>Same specialty, practice, distance, network status</span></li>
+            <li class="rd-box"><strong>Get quality profiles</strong><span>Per provider and condition, with sample size</span></li>
+            <li class="rd-box"><strong>Score and order</strong><span>Eight weighted signals, ties broken on NPI</span></li>
+            <li class="rd-box rd-box--key"><strong>Decide whether to recommend</strong><span>Five-part gate on the top candidate</span></li>
+          </ol>
+          <div class="rd-zone">
+            <p class="rd-zone__name">Evidence ports and adapters (steps 2 to 4)</p>
+            <div class="rd-ports">
+              <div class="rd-box"><code>PatientClaimsSource</code><span>Claims adapter · loaded CMS claims</span></div>
+              <div class="rd-box"><code>ProviderDirectorySource</code><span>Directory adapter · customer directory</span></div>
+              <div class="rd-box"><code>ProviderQualitySource</code><span>Quality adapter · Snap quality snapshots</span></div>
+            </div>
+            <p class="rd-note" style="margin-top:12px">A new data source means a new adapter, never a change to the rules.</p>
+          </div>
+        </div>
+      </figure>
 
       <h2 id="ranking">Every point in the score has to be explainable</h2>
-      <p>A ranking nobody can explain is a ranking nobody should trust in healthcare. If a care coordinator asks “why this doctor?”, the answer has to come from the math, not from a story written after the fact.</p>
-      <p>So the production ranker uses explicit weights. It puts each signal on a common scale, computes weighted contributions, and sorts by score, breaking ties on a stable provider identifier so the same inputs always give the same order. The factors include quality, condition experience, relevant volume, outcomes and utilization, network alignment, proximity, continuity, and evidence confidence.</p>
-      <p>Explanations are built from the contributions the calculation actually used. Two specialists can land on similar totals for different reasons: one has an established relationship and is nearby, another has stronger condition-specific evidence. The assessment shows that tradeoff.</p>
-      <p>Explicit weights also make our own assumptions reviewable. Condition experience and total volume, for example, may partly measure the same thing. Because the contributions are visible, that overlap can be examined and the weights revised on purpose.</p>
+      <p>A ranking nobody can explain is a ranking nobody should trust in healthcare. If a care coordinator asks “why this doctor?”, the answer comes from the arithmetic, not from a story written afterwards.</p>
+      <p>Each signal is put on a 0 to 100 scale and multiplied by an explicit weight. Points are signal × weight, rounded to two decimals, and the score is their sum. Explanations are built only from the contributions the calculation used.</p>
+      <div class="ri-table-wrap">
+        <table class="ri-table">
+          <thead><tr><th scope="col">Signal</th><th scope="col" class="num">Weight</th><th scope="col">How the 0 to 100 value is computed</th><th scope="col">Evidence from</th></tr></thead>
+          <tbody>
+            <tr><td>Provider quality</td><td class="num">25%</td><td>The provider’s quality index for this condition</td><td>Snap’s claims-derived quality score</td></tr>
+            <tr><td>Condition experience</td><td class="num">20%</td><td>min(100, 400 × condition patients ÷ all specialty patients); full credit at a 25% share</td><td>Claims</td></tr>
+            <tr><td>Outcomes and utilization</td><td class="num">20%</td><td>Mean of follow-up %, 100 − ED %, and 100 − readmission %</td><td>Claims</td></tr>
+            <tr><td>Network</td><td class="num">10%</td><td>100 if confirmed in the patient’s network, otherwise 0</td><td>Customer directory and the patient’s plan</td></tr>
+            <tr><td>Proximity</td><td class="num">8%</td><td>max(0, 100 × (1 − miles ÷ 20))</td><td>Customer directory</td></tr>
+            <tr><td>Evidence confidence</td><td class="num">7%</td><td>min(100, 100 × outcomes sample ÷ 200)</td><td>Claims</td></tr>
+            <tr><td>Relevant volume</td><td class="num">5%</td><td>min(100, 100 × condition patients ÷ 250)</td><td>Claims</td></tr>
+            <tr><td>Care continuity</td><td class="num">5%</td><td>100 if the patient has seen this provider in the same specialty, otherwise 0</td><td>Claims</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>A worked example</h3>
+      <p>Three cardiologists assessed for one patient referred for atrial fibrillation:</p>
+      <div class="ri-table-wrap">
+        <table class="ri-table">
+          <thead><tr><th scope="col">Signal</th><th scope="col" class="num">Provider A</th><th scope="col" class="num">Provider B</th><th scope="col" class="num">Provider C</th></tr></thead>
+          <tbody>
+            <tr><td>Provider quality</td><td class="num">23.50</td><td class="num">21.25</td><td class="num">10.00</td></tr>
+            <tr><td>Condition experience</td><td class="num">20.00</td><td class="num">10.48</td><td class="num">4.17</td></tr>
+            <tr><td>Outcomes and utilization</td><td class="num">18.80</td><td class="num">17.27</td><td class="num">12.67</td></tr>
+            <tr><td>Network</td><td class="num">10.00</td><td class="num">10.00</td><td class="num">10.00</td></tr>
+            <tr><td>Proximity</td><td class="num">6.32</td><td class="num">5.28</td><td class="num">7.16</td></tr>
+            <tr><td>Evidence confidence</td><td class="num">7.00</td><td class="num">6.13</td><td class="num">1.12</td></tr>
+            <tr><td>Relevant volume</td><td class="num">4.80</td><td class="num">3.80</td><td class="num">0.50</td></tr>
+            <tr><td>Care continuity</td><td class="num">0.00</td><td class="num">5.00</td><td class="num">0.00</td></tr>
+            <tr class="total"><td>Score</td><td class="num">90.42</td><td class="num">79.21</td><td class="num">45.62</td></tr>
+            <tr><td>Confidence</td><td class="num">High (220)</td><td class="num">Moderate (175)</td><td class="num">Limited (32)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Provider B is the one this patient has seen before, and that shows as 5 points. Provider C is closest but has a small outcomes sample, and that shows too. Two specialists can reach similar totals for different reasons, and the assessment shows the tradeoff.</p>
+      <p>Explicit weights also make our own assumptions reviewable. Condition experience and relevant volume come from the same patient count, and sample size feeds both a signal and the confidence label. Because every contribution is visible, that overlap can be examined and the weights revised on purpose. These are the starting weights; they are validated against real claims and signed off by a named clinical owner before launch, and every response carries a version so any change is traceable.</p>
 
-      <h2 id="missing-evidence">Missing data must not look like good data</h2>
+      <h2 id="abstention">Missing isn’t good, and “not enough evidence” is a real answer</h2>
       <p>The quiet failure in ranking systems is the sparse profile that looks great. A provider with two strong signals and six unknowns can outscore one with a full, honest record if the system fills the gaps generously.</p>
-      <p>Normalization enforces the input contract first. Invalid percentages, nonfinite values, negative or fractional counts, mismatched conditions, and missing provider records are rejected or marked as unavailable. Network compatibility requires compatible plan information, because knowing who a provider is does not tell you whether the patient’s coverage applies.</p>
-      <p>Then the key decision: unavailable signals earn no points, and their weight is not redistributed to the signals that are present. Coverage is reported separately. The cost is real. Providers with less data can score lower. So the response lists the missing factors, and a reviewer can see when a low score reflects thin evidence rather than weak signals.</p>
-      <p>I keep three ideas apart. Confidence describes the size of the outcomes sample. Coverage describes which signals are present. Score is the weighted assessment. None of them is a calibrated probability that the referral will go well, and the consumer can explain a recommendation without pretending otherwise.</p>
+      <p>Normalization enforces the input contract first. Percentages outside 0 to 100, non-numeric values, negative or fractional counts and mismatched conditions become unavailable rather than guessed. An unavailable signal earns zero points, keeps its weight, and is listed by name.</p>
+      <p>I keep three ideas apart. Score is the weighted assessment. Coverage is the share of signals present. Confidence is a label from the outcomes sample: High at 200 or more, Moderate at 100 or more, Limited below that. None of them pretends to be a probability.</p>
 
-      <h2 id="abstention">“Not enough evidence” is a real answer</h2>
-      <p>Every ranking has a top result. That does not mean the top result is good enough.</p>
-      <p>I separate ranking from eligibility. The highest-scoring candidate must still meet the required signals, quality-profile requirements, sample-size confidence, and confirmed network compatibility. If it fails, the service returns the full ranked assessment with reasons and withholds a recommended provider.</p>
-      <p>That is a valid result, not an error. The API distinguishes it from an authentication failure, a malformed request, an unknown context, or an outage, so the workflow can route insufficient evidence to a person instead of retrying or crashing.</p>
-      <p>The policy checks the top candidate and does not silently fall through to the next one. Falling through would be a different recommendation policy, and changing policy should be a visible, tested decision.</p>
+      <figure class="case-diagram" aria-labelledby="dia-gate">
+        <figcaption id="dia-gate">One failed check means no recommendation, never the runner-up</figcaption>
+        <div class="rd rd-gate">
+          <div class="rd-checks" role="list">
+            <div class="rd-box" role="listitem"><b>1</b><span>At least one candidate exists</span></div>
+            <div class="rd-box" role="listitem"><b>2</b><span>The top candidate has a quality profile</span></div>
+            <div class="rd-box" role="listitem"><b>3</b><span>None of its eight signals is missing</span></div>
+            <div class="rd-box" role="listitem"><b>4</b><span>Its confidence is High or Moderate</span></div>
+            <div class="rd-box" role="listitem"><b>5</b><span>It is confirmed in the patient’s network</span></div>
+          </div>
+          <div class="rd-outcomes">
+            <div class="rd-box rd-box--key"><strong>All five pass: recommend</strong><span>Returned with the full ranked list and reasons</span></div>
+            <div class="rd-box rd-box--warn"><strong>Any one fails: abstain</strong><span>recommended_npi is null, a valid answer, not an error. The full list still comes back, with reason codes naming the failed check. Never falls through to candidate two.</span></div>
+          </div>
+        </div>
+      </figure>
+      <p>Falling through to the second candidate would be a different recommendation policy, and changing policy should be a visible, tested decision. An abstention routes the case to a person, who still sees the whole ranked list.</p>
 
-      <h2 id="verification">Prove the extraction changed nothing</h2>
-      <p>Moving a production engine out of the application it grew up in is exactly when behavior drifts unnoticed.</p>
-      <p>Before extraction, we captured full assessment responses for controlled synthetic scenarios. The standalone API is checked against those parity fixtures for ordering, contributions, coverage, confidence, missing evidence, and abstention.</p>
-      <p>Verification installs the built wheel in a separate environment, starts it outside the source checkout, and calls it over loopback HTTP. That catches missing package resources and accidental imports from the source directory, which ordinary unit tests can miss.</p>
-      <p>API tests cover bearer authentication, invalid input, unknown contexts, cache behavior, and the difference between abstention and a transport error. Fixture adapters are restricted to development and testing. CI runs locked package checks so the shipped package and its domain contract are verified together. A change to weights or eligibility then shows up as an explicit behavior change, ready for review.</p>
+      <h2 id="claims">Where it is going: claims as the evidence base</h2>
+      <p>Claims are the one source that sees the whole patient and the whole provider. An EHR sees what happened inside one practice. CMS claims, made available through Snap’s customers such as accountable care organizations, see every billed visit, procedure and admission, wherever it happened.</p>
+      <p>That makes claims useful on both sides of a referral. On the patient side: diagnoses and dated care events inside a look-back window, the specialists the patient has already seen, their plan and network, and gaps a coordinator should know about, such as an ED visit with no specialist follow-up after it. On the provider side: how many patients with this condition a specialist actually treats, and what happened to them afterwards.</p>
+      <p>Three pieces of work turn claims into evidence the ranker can trust.</p>
+      <ul>
+        <li><strong>Resolve the patient first.</strong> The patient is matched to a member in the claims data before anything is scored. No confident match means no assessment, stated as such.</li>
+        <li><strong>Let the caller say what the referral is for.</strong> Workflows sends the specialty, condition and reason with the request, because the coordinator knows the referral and the claims history does not.</li>
+        <li><strong>Give every source a shelf life.</strong> Claims arrive in batches and lag care. Evidence older than its allowed age counts as unavailable, which lowers coverage and can cause an abstention instead of a stale recommendation.</li>
+      </ul>
+      <div class="ri-table-wrap">
+        <table class="ri-table">
+          <thead><tr><th scope="col">Source</th><th scope="col">Where it comes from</th><th scope="col">Feeds</th></tr></thead>
+          <tbody>
+            <tr><td>Claims</td><td>CMS claims data</td><td>The patient’s history, plan and prior specialists; and, through the quality pipeline, every provider profile</td></tr>
+            <tr><td>Provider directory</td><td>Supplied by each customer, such as an ACO</td><td>Candidate identity, practice, location, network and tier</td></tr>
+            <tr><td>Provider quality</td><td>Built by Snap from claims</td><td>Quality index, outcomes, volumes and sample size</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-      <h2 id="prediction">Ranking is not prediction</h2>
-      <p>A ranking score is not the “chance this referral works out.” The ranker assesses candidates under defined rules. Predicting whether an eligible referral completes within 30 days is a different problem, with a different target, dataset, and evaluation contract.</p>
-      <p>That prediction work is a separate educational project, Physician Referral Success Predictor. It is in development on synthetic data and has not shipped. Its NumPy and pandas package generates and validates <strong>20,000 fictional referral candidates by default</strong>. Invented relationships among wait time, distance, capacity, experience, and specialty feed a logistic simulation. Insurance acceptance is an eligibility gate: ineligible candidates have no success label at all.</p>
-      <p>The main design concern is time. A model that peeks at the future looks brilliant in testing and fails in use. Features must be available when the referral is created. A success becomes observable at its completion event; a non-completion only after the full 30-day window. Pending referrals stay pending, and future or same-timestamp outcomes are excluded from historical features.</p>
-      <p>The generator updates histories as outcomes arrive, and validation recomputes them independently. Tests cover reproducibility, schema rules, eligibility, cold starts, and exact time boundaries. A physician with no history gets a neutral default and an explicit zero count.</p>
-      <p>What exists today is the data pipeline and temporal validation. Chronological splits, fitted baselines, and <a href="https://scikit-learn.org/stable/modules/calibration.html">probability calibration</a> come next.</p>
+      <h2 id="quality">Snap’s own quality score, built from claims</h2>
+      <p>We decided to compute our own provider quality score from claims rather than license one. Quality is the heaviest signal in the ranker at 25%, and a licensed score would put a number we cannot open under a quarter of every result. Claims let us answer the question with episodes we can count.</p>
 
-      <h2 id="status">Every failure gets its own answer</h2>
-      <p>When a recommendation changes, someone will ask why. Without clear boundaries, the honest answer is “we’re not sure.”</p>
-      <p>The service contract keeps input validity, evidence coverage, ranking, eligibility, and workflow authorization separate. Each failure has a distinct result: reject invalid data, expose missing evidence, abstain when policy requires it, or return an explained recommendation to the authorized workflow.</p>
-      <p>That also makes changes reviewable. Engineers can tell whether a different recommendation came from new evidence, a normalization rule, a weight, or an eligibility decision, and verify the affected behavior before release.</p>
+      <figure class="case-diagram" aria-labelledby="dia-quality">
+        <figcaption id="dia-quality">Claims become a quality profile in eight checkable stages</figcaption>
+        <div class="rd">
+          <div class="rd-box"><strong>CMS claims files</strong><span>Encrypted landing store, kept exactly as received</span></div>
+          <div class="rd-arrow" aria-hidden="true">↓</div>
+          <div class="rd-zone">
+            <p class="rd-zone__name">Provider quality pipeline · scheduled batch, never per request</p>
+            <ol class="rd rd-pipe" role="list" style="list-style:none;margin:0;padding:0">
+              <li class="rd-box"><strong>1 · Ingest</strong><span>Validate each file; reject malformed records with reasons</span></li>
+              <li class="rd-box"><strong>2 · Attribute</strong><span>Assign each patient’s care for a condition to one specialist</span></li>
+              <li class="rd-box"><strong>3 · Build episodes</strong><span>Group claims by patient and condition, with a window for what follows</span></li>
+              <li class="rd-box"><strong>4 · Measure</strong><span>Follow-up, ED visits and readmissions, from a catalog per condition</span></li>
+              <li class="rd-box"><strong>5 · Risk-adjust</strong><span>Account for how sick each provider’s panel was</span></li>
+              <li class="rd-box"><strong>6 · Benchmark</strong><span>Compare with peers on the same condition</span></li>
+              <li class="rd-box"><strong>7 · Score</strong><span>A 0 to 100 index with its sample size</span></li>
+              <li class="rd-box"><strong>8 · Publish</strong><span>A dated, versioned snapshot with its measurement period</span></li>
+            </ol>
+          </div>
+          <div class="rd-arrow" aria-hidden="true">↓</div>
+          <div class="rd-pipe-out">
+            <div class="rd-box rd-box--key"><strong>Quality profile</strong><span>Per NPI and condition: index, outcomes, volumes, sample size</span></div>
+            <div class="rd-arrow rd-arrow--side" aria-hidden="true">→</div>
+            <div class="rd-box"><strong>RI quality port</strong><span>Reads the latest published snapshot, never a half-written one</span></div>
+            <div class="rd-arrow rd-arrow--side" aria-hidden="true">→</div>
+            <div class="rd-box"><strong>Ranker</strong><span>Quality, outcomes, experience, volume and confidence signals</span></div>
+          </div>
+        </div>
+      </figure>
+      <p>The output is exactly what the ranker’s quality port already expects for each provider and condition: a 0 to 100 index, relevant and total patient counts, follow-up, ED and readmission percentages, and the sample size behind them. The building blocks for every stage already exist in the Workflows codebase with their own tests. Wiring them to real claims and extending the measure catalog to each condition a customer refers for is the work ahead, starting with atrial fibrillation in cardiology and orthopedics.</p>
+      <p>A few rules carry over from the ranker. Quality is computed in batch and published as a snapshot; an assessment only reads. A provider with 32 episodes is not presented like one with 220, because the sample size travels with the score and sets the confidence label. A provider with no claims evidence for a condition gets no profile at all, which the ranker already treats as missing rather than average. And clinical owners can trace any index back through benchmarking, risk adjustment and measures to the episodes it came from.</p>
+
+      <h2 id="architecture">The proposed architecture</h2>
+      <p>The target system has two halves: a request path that only reads, and a batch path that loads and scores data offline. They meet at the database and nowhere else.</p>
+
+      <figure class="case-diagram" aria-labelledby="dia-arch">
+        <figcaption id="dia-arch">Requests only read; batch jobs load and score; they meet at the database</figcaption>
+        <div class="rd">
+          <div class="rd-zone">
+            <p class="rd-zone__name">Request path · reads only, inside Snap Workflows</p>
+            <div class="rd-lane">
+              <div class="rd-box"><strong>Coordinator</strong><span>Opens a referral, chooses a specialist</span></div>
+              <div class="rd-box"><strong>Referral API</strong><span>One RI factory; PHI-free audit event</span></div>
+              <div class="rd-box rd-box--key"><strong>RI module</strong><span>Rank, explain, gate, abstain</span></div>
+              <div class="rd-box"><strong>Adapters</strong><span>Claims, directory, quality; read-only</span></div>
+            </div>
+          </div>
+          <div class="rd-db">
+            <div class="rd-box"><strong>EHR</strong><span>Workflows writes the chosen referral</span></div>
+            <div class="rd-box"><strong>Private database · proposed Postgres</strong><span>Loaded claims, directory, quality snapshots, audit records and, later, referral outcomes</span></div>
+            <div class="rd-arrow" aria-hidden="true"><span>↑ reads</span><span>↓ loads, publishes</span></div>
+          </div>
+          <div class="rd-zone">
+            <p class="rd-zone__name">Batch path · scheduled, offline</p>
+            <div class="rd-lane rd-lane--3">
+              <div class="rd-box"><strong>Landing store</strong><span>Proposed S3 with KMS; claims and directory files as received</span></div>
+              <div class="rd-box"><strong>Loader and validator</strong><span>Rejects malformed files; records load dates</span></div>
+              <div class="rd-box"><strong>Quality pipeline</strong><span>Claims to scored provider profiles; publishes dated snapshots</span></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <p><strong>The request path.</strong> A coordinator opens a referral in Workflows. The referral API calls one RI factory, which wires the real adapters for the environment it runs in. RI reads evidence, ranks, gates and returns. The router writes a PHI-free audit event: which assessment ran, its version, the outcome and any reason codes, but no clinical content. The coordinator chooses, and Workflows writes the referral back to the EHR.</p>
+      <p><strong>The batch path.</strong> On a schedule, the loader validates new claims and directory files from the landing store and records what was loaded and when. The quality pipeline then publishes a new dated snapshot. Claims stay in their own protected boundary, so the people and services that can touch raw claims are a short, explicit list.</p>
+      <p><strong>Proposed platform choices.</strong> Workflows already runs on AWS, and RI rides inside it, so there is no separate service to deploy. For the data layer we are proposing Postgres, S3 with KMS encryption for the landing store, managed secrets with rotation, and central logs and alarms that carry identifiers and reason codes, never clinical content. If we add models, they go through a PHI-covered route on Amazon Bedrock. These are proposals under review.</p>
+      <p>What stays outside RI matters as much as what is inside: EHR writes, provider selection, queues, sessions, UI and any clinical approval belong to people and to Workflows.</p>
+
+      <h2 id="models">Models at the edges, code in the middle</h2>
+      <p>Real claims and real referral notes create jobs that templates do poorly: reading a free-text referral, summarizing two years of claims, explaining an abstention in a sentence a person can act on. None of those jobs requires a model to touch the score. The rule is the same one Snap’s voice agent, Sally, runs on: gates in code, not in the prompt.</p>
+      <div class="ri-table-wrap">
+        <table class="ri-table">
+          <thead><tr><th scope="col">Order</th><th scope="col">Proposal</th><th scope="col">What the model does</th><th scope="col">The guardrail in code</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Narrative explanation</td><td>Writes “why this specialist” or “why no recommendation” from the contributions alone</td><td>Rejects any name or number not in the assessment; falls back to the templated text</td></tr>
+            <tr><td>2</td><td>Care-history insights</td><td>Summarizes the patient’s claims window for the coordinator</td><td>Every insight cites claim rows that exist; code recounts any number; insights are shown, never scored</td></tr>
+            <tr><td>3</td><td>Referral understanding</td><td>Turns a free-text referral into specialty, condition, urgency and constraints</td><td>Every field points at its source text and is checked against a code list</td></tr>
+            <tr><td>Offline</td><td>Provider data preparation</td><td>Drafts NPI matches and specialty mappings for customer directories</td><td>Runs in batch; a person approves before anything loads</td></tr>
+            <tr><td>Later</td><td>Questions about an assessment</td><td>Answers “why not Provider B?” from the returned assessment</td><td>Grounded only in the payload; the chat lives in Workflows</td></tr>
+            <tr><td>Last</td><td>Learned weights</td><td>Classical, risk-adjusted statistics fitted to real referral outcomes, not an LLM</td><td>Runs in shadow beside the live version; promoted only with clinical sign-off</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A model never sets a signal, a weight, the order or the recommended provider. A timeout, a refusal or a failed check returns the plain deterministic assessment, never an error and never a changed ranking. Prompt and model identifiers come back beside the ranking version, and each feature gets an evaluation set that runs in CI. With every model switched off, the rankings are identical.</p>
+      <p>Claims are also what eventually lets ranking and prediction meet. Once RI is in use, each assessment is stored with the specialist the coordinator chose, and later claims show what followed. That pairing of recommendation, choice and outcome is the dataset learned weights need. Time is the trap: features must be available when the referral is created, and an outcome only counts once its window has closed, so that discipline is built into the loader from the start.</p>
+
+      <h2 id="verification">Prove that nothing changed</h2>
+      <p>Moving an engine between codebases, twice, is exactly when behavior drifts unnoticed. So RI’s behavior is pinned by six reference assessments, captured before any move, that replay on every change.</p>
+      <p>Each is a full assessment: candidate order, every contribution, coverage, confidence, the missing list and the recommend-or-abstain outcome. Five recommend the same provider. The sixth is a patient with no claims history: care continuity is unavailable for every candidate, coverage drops to 95%, and RI abstains even though the top candidate scores 89.62. That case exists to prove the gate holds when the score looks strong.</p>
+      <p>The reference cases run in Workflows’ own test suite beside the architecture check. Expected results are never regenerated to make a changed implementation pass, so a change to weights, normalization or the gate shows up as an explicit behavior change, ready for review. Tickets that are scoped and approved are built overnight by a coding agent, and every change still goes through human review before it merges.</p>
+
+      <h2 id="roadmap">The road to mid-January 2027</h2>
+      <p>Four stages of work stand between today and a ready system in mid-January 2027. They run in order because each needs the one before: real data needs the wiring, quality needs real data, and sign-off needs real quality.</p>
+      <figure class="case-diagram" aria-labelledby="dia-road">
+        <figcaption id="dia-road">Four stages of work lead to ready in mid-January 2027</figcaption>
+        <ol class="rd rd-road" role="list" style="list-style:none;margin:0;padding:0">
+          <li class="rd-box"><strong>1 · Wire the boundary</strong><ul><li>One RI factory</li><li>Referral facts from Workflows</li><li>PHI-free audit event</li><li>Condition-generic labels</li></ul></li>
+          <li class="rd-box"><strong>2 · Bring the data in</strong><ul><li>Claims loader and validator</li><li>Customer directory mapping</li><li>Claims data-protection record</li></ul></li>
+          <li class="rd-box"><strong>3 · Quality from claims</strong><ul><li>Pipeline on real claims</li><li>First dated snapshots</li><li>AFib and orthopedics</li></ul></li>
+          <li class="rd-box"><strong>4 · Validate and sign off</strong><ul><li>Weights checked on real claims</li><li>Named clinical owner</li><li>Release authority</li></ul></li>
+          <li class="rd-ready">Ready<small>mid-January 2027</small></li>
+        </ol>
+        <p class="rd-note" style="margin-top:14px">Every stage keeps the six reference assessments passing unchanged, unless a change is an intended, reviewed behavior change.</p>
+      </figure>
 
       <h2 id="founder-lessons">What I’d tell a founder</h2>
-      <p><strong>Keep the scorer and the actor apart.</strong> If the component that ranks options can also act on them, every scoring tweak becomes an unreviewed operational change.</p>
+      <p><strong>Keep the scorer and the actor apart, and enforce it in code.</strong> A separate service is one way to hold that line. An architecture test that fails the build is a cheaper one, and it does not cost you a second deployment.</p>
+      <p><strong>Own the number that carries the most weight.</strong> If a licensed score sits under a quarter of your ranking, you cannot explain your own output. Building quality from claims is more work, and it is the only version a coordinator can question.</p>
+      <p><strong>Design the data boundary before the data arrives.</strong> Claims are the most sensitive thing this system will hold. Deciding where they land, who can read them and how stale they may get is far easier before the first file than after it.</p>
       <p><strong>Make “I don’t know” a first-class output.</strong> A system that can abstain, with reasons, earns more trust than one that always has an answer.</p>
-      <p><strong>Don’t let a score impersonate a probability.</strong> Ranking under rules and predicting outcomes are different problems; ship the one you can defend and label the other honestly.</p>
 
     </article>
     <aside class="related-essays" aria-labelledby="related-title"><h2 id="related-title">Explore the other projects</h2><ul><li><a href="../sally/">Sally <span aria-hidden="true">→</span></a><span>Conversational AI</span></li><li><a href="../software-factory/">The software factory <span aria-hidden="true">→</span></a><span>Agent-driven engineering</span></li><li><a href="../ai-evaluation/">AI Evaluation <span aria-hidden="true">→</span></a><span>Quality &amp; evaluation</span></li></ul><a class="back-link" href="../../blog/">Browse all writing →</a></aside>
