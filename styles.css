@@ -483,3 +483,32 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
   .nfs-stars circle, .nfs-stars--1, .nfs-neb, .nfs-galaxy, .nfs-orbit, .nfs-bands, .nfs-light, .nfs-ping, .nfs-comet, .nfs-signal { animation: none; }
   .nfs-probe-moving { display: none; }
 }
+
+/* ---------- Frontier warp cockpit ---------- */
+.nfw { --warp: 0; position: relative; aspect-ratio: 6 / 5; border-radius: 14px; overflow: hidden; background: #03050f; box-shadow: 0 0 0 1px rgba(158, 197, 255, .2), 0 24px 60px rgba(0, 0, 0, .45), 0 0 calc(var(--warp) * 60px) rgba(110, 150, 255, calc(var(--warp) * .45)); }
+.nfw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nfw-glow { position: absolute; inset: 0; pointer-events: none; opacity: var(--warp); background: radial-gradient(circle at 50% 37%, rgba(255, 255, 255, .55) 0%, rgba(140, 180, 255, .35) 8%, rgba(90, 110, 255, .12) 30%, transparent 60%); mix-blend-mode: screen; }
+.nfw-cockpit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nfw-edge { fill: none; stroke: rgba(158, 197, 255, .45); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.nfw-strut { stroke: rgba(158, 197, 255, .35); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.nfw-reticle circle, .nfw-reticle path { fill: none; stroke: rgba(158, 230, 255, .75); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.nfw-reticle { transform-origin: 180px 112px; animation: nfw-reticle 6s ease-in-out infinite; }
+.nfw-reticle .nfw-reticle-dot { fill: #ffb98a; stroke: none; }
+.nfw-bars rect { fill: rgba(158, 197, 255, .6); transform-box: fill-box; transform-origin: bottom; animation: nfw-bar 1.6s ease-in-out infinite alternate; }
+.nfw-bars rect:nth-child(2) { animation-delay: .3s; } .nfw-bars rect:nth-child(3) { animation-delay: .6s; } .nfw-bars rect:nth-child(4) { animation-delay: .15s; } .nfw-bars rect:nth-child(5) { animation-delay: .45s; } .nfw-bars rect:nth-child(6) { animation-delay: .75s; }
+.nfw-lights circle { fill: #ffb98a; animation: nfw-light 1.2s steps(1) infinite; }
+.nfw-lights circle:nth-child(2) { animation-delay: .3s; fill: #9ec5ff; } .nfw-lights circle:nth-child(3) { animation-delay: .6s; } .nfw-lights circle:nth-child(4) { animation-delay: .9s; fill: #9ec5ff; }
+.nfw-hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--mono); color: rgba(206, 226, 255, .9); text-shadow: 0 0 6px #03050f, 0 0 2px #03050f; }
+.nfw-tl, .nfw-tr { position: absolute; top: 9%; font-size: clamp(.5rem, 1.4vw, .62rem); letter-spacing: .16em; }
+.nfw-tl { left: 13%; } .nfw-tr { right: 13%; color: #ffb98a; }
+.nfw-warp { position: absolute; left: 50%; top: 57%; transform: translateX(-50%); font-size: clamp(.6rem, 1.8vw, .8rem); font-weight: 800; letter-spacing: .5em; color: #c9dcff; opacity: var(--warp); text-shadow: 0 0 12px #9ec5ff; }
+.nfw-dash { position: absolute; left: 26%; right: 26%; bottom: 7%; display: flex; justify-content: space-between; gap: 8px; }
+.nfw-dash span { display: flex; flex-direction: column; align-items: center; }
+.nfw-dash b { font-size: clamp(.68rem, 2vw, .9rem); color: #eef3ff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nfw-dash i { font-style: normal; font-size: clamp(.42rem, 1.1vw, .52rem); letter-spacing: .14em; color: rgba(158, 197, 255, .8); margin-top: 2px; white-space: nowrap; }
+.nfw-sig { color: #ffb98a !important; animation: nfw-light 2s steps(1) infinite; }
+@keyframes nfw-reticle { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(45deg) scale(1.08); } }
+@keyframes nfw-bar { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+@keyframes nfw-light { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .nfw-reticle, .nfw-bars rect, .nfw-lights circle, .nfw-sig { animation: none; } }
+@media (max-width: 520px) { .nfw-lights { display: none; } .nfw-dash { left: 24%; right: 6%; } .nfw-tl, .nfw-tr { letter-spacing: .08em; } }
