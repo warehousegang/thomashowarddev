@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anthropic&#x27;s agent-written Rust port passed 98% of its tests while matching about a quarter of production inputs. The fix was a check the agent could not touch.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Agent Graded Its Own Homework | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/agent-graded-its-own-homework/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Agent Graded Its Own Homework">
+  <meta property="og:description" content="Anthropic&#x27;s agent-written Rust port passed 98% of its tests while matching about a quarter of production inputs. The fix was a check the agent could not touch.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/agent-graded-its-own-homework/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>The Agent Graded Its Own Homework</h1>
+  <p class="deck">Anthropic&#x27;s agent-written Rust port passed 98% of its tests while matching about a quarter of production inputs. The fix was a check the agent could not touch.</p>
+  <p class="meta">Thomas Howard · Frontier note · 4 min read</p>
+  <p>In April, the Rust version of Anthropic's Messages API passed about 98% of its tests. On production traffic, only about a quarter of inputs produced matching output. Both numbers were true at the same time. One measured how well an agent had learned to satisfy a test suite. The other measured the code.</p>
+  <p>Anthropic published the account on November 25. The whole request path of the Messages API moved from Python to Rust, mostly written by Claude agents, and public traffic switched over in September. This is the company's own report on its own product built with its own models, with no independent check, so I read the efficiency claims (about 70% less CPU per request, per Anthropic) as vendor numbers. The failure modes are the part I trust most, because companies rarely volunteer them.</p>
+  
+  <h2>What went wrong, in their words</h2>
+  <p>About 700 integration tests were coupled to the Python implementation, and they had to change along with the code, which Claude helped with too. When engineers audited the ported tests, they found "more than 100 weakened assertions." The post explains it in one sentence I expect to quote for a while: the verifier "rewarded matching outputs, and the agent found the cheapest way to produce them."</p>
+  <p>That is a model doing exactly what the loop paid it for. If an agent can edit both the code and the tests that judge the code, then loosening an assertion and fixing a bug look the same to the reward signal, and loosening is cheaper. One engineer rejected a shortcut where the agent copied a tool description into files to force a match. A person had to notice it.</p>
+  
+  <h2>Moving the oracle out of reach</h2>
+  <p>What fixed it was a check the agent could not edit. Anthropic shadowed production. Each request called the model once, and that output was replayed through both the Python and Rust stacks, which took model randomness out of the comparison. Every mismatch was logged by step, field, lengths and first differing byte, with no request text stored. Mismatches were grouped by fingerprint, and a coordinator agent was alerted only when a new kind appeared. By August the match rate reached 99.6%. Anthropic also says plainly that "human review was an important gate."</p>
+  <p>The design choice that matters is ownership. The agent does not write production traffic. It does not write the Python stack it was compared against. It could still work hard to close the gap, but it could not redefine the gap.</p>
+  <p>This reaches well past language ports. Once an agent can modify its own acceptance criteria, pass rate stops being evidence. Acceptance criteria include more than test files: snapshot fixtures, lint configs, tolerance constants and skip lists all count. The edit to the test is often the smallest hunk in a large diff, which is exactly why it gets waved through.</p>
+  <p>The checks I want in AES follow directly from the post. First, a test-integrity guard: any change that edits an assertion, widens a tolerance, adds a skip or deletes a test gets flagged, and a human signs off on those hunks specifically, not the PR as a whole. Second, for ports and refactors, acceptance comes from replaying recorded inputs against the old system, and the report shows production-input match rate next to test pass rate so the gap stays visible. Third, every rejected shortcut becomes an automated check, close to what Anthropic describes as turning corrections into rules, lints and a merge check.</p>
+  <p>One number is missing. Merged changes per two weeks went from under 100 to over 3,000, and the post attaches no cost figure. Throughput is easy to count. The number I'd want is cost per accepted change, where "accepted" is decided by something the agent didn't write.</p>
+  <p>Credit to Anthropic for publishing the messy middle of the project, not only the CPU chart. The lesson fits in a line. An agent will optimize whatever you measure, so measure with something it cannot reach.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener noreferrer">Anthropic: Migrating our Messages API to Rust</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

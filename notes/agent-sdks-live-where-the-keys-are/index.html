@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Two releases of Microsoft&#x27;s agent-framework package on PyPI carried a credential stealer that ran on every Python start. The target was the location, not the code.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Agent SDKs Live Where the Keys Are | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/agent-sdks-live-where-the-keys-are/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Agent SDKs Live Where the Keys Are">
+  <meta property="og:description" content="Two releases of Microsoft&#x27;s agent-framework package on PyPI carried a credential stealer that ran on every Python start. The target was the location, not the code.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/agent-sdks-live-where-the-keys-are/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Agent SDKs Live Where the Keys Are</h1>
+  <p class="deck">Two releases of Microsoft&#x27;s agent-framework package on PyPI carried a credential stealer that ran on every Python start. The target was the location, not the code.</p>
+  <p class="meta">Thomas Howard · Frontier note · 4 min read</p>
+  <p>Most supply-chain stories ask you to picture a developer importing a bad package. This one didn't need the import. On November 17, two releases of <code>agent-framework</code> on PyPI, 1.26.1 and 1.26.2, shipped a <code>.pth</code> file. Python processes <code>.pth</code> files in site-packages every time the interpreter starts. So the stealer ran whenever Python started in that environment: a test run, a linter, a one-line script, an agent that shells out to Python to parse some JSON.</p>
+  <p>What it went after is the part that matters. Per Socket's analysis, it collected environment variables with names matching TOKEN, SECRET, KEY and AZURE, read other processes' environments from <code>/proc</code>, and grabbed Azure, pip, npm, git, Docker and Hugging Face credentials. It requested Azure managed-identity tokens. Version 1.26.2 also requested GitHub Actions OIDC tokens. Everything left by HTTPS POST to webhook.site.</p>
+  
+  <h2>What we know, and how well</h2>
+  <p>The package is Microsoft's agent framework. A project maintainer confirmed the bad releases in a GitHub discussion, GitHub published advisory GHSA-764m-3ppc-5m73, and Microsoft said it made some repositories private while it investigates. Per Wiz, PyPI quarantined 1.26.1 in about 31 minutes and 1.26.2 in about 8. Version 1.26.0 is the last clean release.</p>
+  <p>How it happened is less settled. Wiz's assessment is that the attacker appears to have held a client certificate and key for Microsoft's ESRP release-signing pipeline. A first upload from AWS was blocked by IP filtering, and a second from Microsoft-owned address space went through. That is Wiz's reading, not Microsoft's. The Cloud Security Alliance leans toward a compromised long-lived PyPI token or maintainer session instead, and the root cause has not been established. Wiz counted three successful exfiltrations. Small, but that is three environments where somebody now has to rotate everything.</p>
+  
+  <h2>Why an agent SDK is a good target</h2>
+  <p>Think about where an agent SDK gets installed. CI runners, because that's where agents review and test code. Agent sandboxes, because that's where they run. Developer laptops, because that's where people build them. In most companies those are the three places with the best credentials: cloud roles, deploy tokens, registry logins, OIDC trust into production. An attacker who wants keys doesn't have to guess which package your billing service uses. They pick the package that sits next to the keys.</p>
+  <p>If Wiz is right about the pipeline, this was also the vendor's own release path publishing malware. Signing tells you who shipped it, and here that may have been the right signer. Hash pinning helps only if you pinned before the bad release appeared. A build that resolves the newest compatible version on its next run would have pulled 1.26.1 without complaint.</p>
+  <p>Here is what I'd do. Pin agent SDKs by hash, and add a minimum release age before any new version can enter a build image. A 72-hour delay would have blocked both versions, since PyPI pulled them within the hour. Scope CI credentials to the job: an OIDC trust policy that lets any workflow on any branch mint a production role is exactly what this payload was shopping for. Default-deny egress from runners and agent sandboxes, so a POST to a webhook service simply fails.</p>
+  <p>If you find either version, follow StepSecurity's ordering. Don't start Python in that environment to investigate, because starting Python is the trigger. Rotate from a clean host, and audit Azure federated credentials and GitHub OIDC trust policies, since tokens minted before rotation can outlive it.</p>
+  <p>In AES I want the release-age delay to be a build rule rather than a habit. Habits lose to Friday deadlines.</p>
+  <p>The package that runs your agents is part of your credential boundary, whether or not anyone drew it on the diagram.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://github.com/advisories/GHSA-764m-3ppc-5m73" target="_blank" rel="noopener noreferrer">GitHub Advisory Database: GHSA-764m-3ppc-5m73, malicious agent-framework releases</a></li>
+    <li><a href="https://www.wiz.io/blog/malicious-version-of-microsofts-agent-framework-published-to-pypi" target="_blank" rel="noopener noreferrer">Wiz: Malicious version of Microsoft's agent-framework published to PyPI</a></li>
+    <li><a href="https://socket.dev/blog/agent-framework-pypi-package-compromised-with-credential-stealer" target="_blank" rel="noopener noreferrer">Socket: agent-framework PyPI package compromised with credential stealer</a></li>
+    <li><a href="https://www.stepsecurity.io/blog/microsoft-agent-framework-pypi-package-compromised" target="_blank" rel="noopener noreferrer">StepSecurity: Microsoft agent-framework PyPI package compromised</a></li>
+    <li><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-microsoft-agent-framework-pypi-compromise/" target="_blank" rel="noopener noreferrer">Cloud Security Alliance: Research note on the agent-framework PyPI compromise</a></li>
+    <li><a href="https://thehackernews.com/2026/11/attackers-compromise-microsofts-agent.html" target="_blank" rel="noopener noreferrer">The Hacker News: Attackers compromise Microsoft's agent-framework (includes Microsoft's comment)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

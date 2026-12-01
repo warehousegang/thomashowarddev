@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meta Muse&#x27;s egress gate sat outside the agent, where it belongs. Per researchers, it decided on the HTTP method, and the data walked out in URLs.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Data Left as a GET Request | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/data-left-as-a-get-request/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Data Left as a GET Request">
+  <meta property="og:description" content="Meta Muse&#x27;s egress gate sat outside the agent, where it belongs. Per researchers, it decided on the HTTP method, and the data walked out in URLs.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/data-left-as-a-get-request/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>The Data Left as a GET Request</h1>
+  <p class="deck">Meta Muse&#x27;s egress gate sat outside the agent, where it belongs. Per researchers, it decided on the HTTP method, and the data walked out in URLs.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Suppose you built the egress gate everyone in agent security keeps asking for. It runs outside the agent's container. A kernel hook redirects direct connections through it, so the agent can't route around it. It screens content, caps entropy, has a model reviewing traffic, and sends traffic to review once it passes a byte budget per destination. On a design review slide it looks like the answer.</p>
+  <p>Then someone reads one line of the policy: "Only GET, HEAD and OPTIONS requests without a body count as reads." Under the default setting, reads leave without approval. Everything else in the gate is now beside the point.</p>
+  <p>That is the core of NebuSec's write-up on Meta Muse, published November 20. NebuSec is a security firm that sells services, and this is its research claim. It says Meta had patched every exploit by publication. I could not find a Meta statement, a CVE, or a patch date, so read the details as the researchers' account.</p>
+  <h2>What the researchers describe</h2>
+  <p>As NebuSec tells it, each Muse user gets a VM, and the agent runs in a container inside it. The gate, called Sentinel, sits outside the container and proxies its traffic. The chain started with a bug in the bundled Chromium used for PDF export, which lagged upstream and had its IPC sandbox disabled. That gave a shell in the container. From there, conversation history and memories went out through Sentinel as GET requests, with no prompt to the user. The screening, the entropy limits, the model reviewer and the review threshold of 2 MiB per originator and domain per hour did not stop it. NebuSec also reports kernel bugs in the VM that gave root, which exposed credential storage and Sentinel itself. They did not show an escape to the host or to other users.</p>
+  <p>Meta's design deserves credit for the part it got right. Putting enforcement outside the agent is the correct instinct, and plenty of agent products still don't do it. The failure here is narrower and more useful to study: the gate was in the right place and decided on the wrong thing.</p>
+  <h2>URLs carry data</h2>
+  <p>The HTTP method describes what the client wants the server to do. It says nothing about what leaves your network. A path and a query string can carry whatever the sender puts in them, a few kilobytes at a time, and 2 MiB per destination per hour before review kicks in is a lot of chat history. "Safe method" is a caching and retry concept. It was never an exfiltration control, and a gate that treats it as one has an exemption shaped exactly like the attack.</p>
+  <p>The second lesson is about where the gate lives. If root in the user's VM exposes both the enforcer and the credentials, the gate is outside the agent's container but still inside its blast radius. Outside has to mean outside anything a compromised agent can reach.</p>
+  <p>The shape is common to agent runners in general: a bundled browser, an egress proxy, secrets nearby. These are the checks I want in AES, drawn from the write-up:</p>
+  <ul>
+    <li>Treat URL paths and query strings as data, and allow destinations per task instead of exempting any method.</li>
+    <li>Route every process in the runner VM through the proxy, not only the agent's container.</li>
+    <li>Keep credentials and the policy enforcer off the host the agent runs on.</li>
+    <li>Patch bundled browsers on the same schedule as Chrome.</li>
+  </ul>
+  <p>I'd start with the first. Search the egress config for anything that says GET, HEAD, read, or safe, and ask what it lets out. If the answer is "anything that fits in a URL," you have the same gate.</p>
+  <p>A gate should care where the data is going. How politely the request asks to leave is not evidence of anything.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://nebusec.ai/research/inside-meta-muse/" target="_blank" rel="noopener noreferrer">NebuSec: Inside Meta Muse (researcher claim; no Meta statement found)</a></li>
+    <li><a href="https://nebusec.ai/research/meta-muse-credential-exposure/" target="_blank" rel="noopener noreferrer">NebuSec: Meta Muse credential exposure</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

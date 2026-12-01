@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OpenAI&#x27;s Control Room stops research inference within 35 seconds and denies everything if it goes down. That is the right default. Thirty-five seconds still needs a second control.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Credit the Fail-Closed Kill Switch, Then Gate the Actions | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/kill-switch-that-fails-closed/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Credit the Fail-Closed Kill Switch, Then Gate the Actions">
+  <meta property="og:description" content="OpenAI&#x27;s Control Room stops research inference within 35 seconds and denies everything if it goes down. That is the right default. Thirty-five seconds still needs a second control.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/kill-switch-that-fails-closed/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Credit the Fail-Closed Kill Switch, Then Gate the Actions</h1>
+  <p class="deck">OpenAI&#x27;s Control Room stops research inference within 35 seconds and denies everything if it goes down. That is the right default. Thirty-five seconds still needs a second control.</p>
+  <p class="meta">Thomas Howard · Frontier note · 4 min read</p>
+  <p>Suppose you need to stop a running agent. Not ask it to stop. Stop it, even if its code is broken and its retry loop is still spinning. Most of the off switches I've seen live inside the thing they're meant to stop: a flag the workload checks, a signal the harness is supposed to handle. Those work right up until the workload is the part that's misbehaving.</p>
+  <p>OpenAI described a better answer on November 9, 2026. Control Room is a central system that tracks model workloads across its research infrastructure. Each workload gets a job ID from Control Room, and inference engines check with it before generating output. When someone decides to stop or pause a job, Control Room marks that ID as stopped and the engines refuse its requests. OpenAI says this halts model output within 35 seconds of the decision, and that the design holds up against buggy or broken workload code because the check sits in the inference layer, not in the workload.</p>
+  <p>The coverage is research inference: reinforcement learning experiments, evaluation jobs, agentic sampling, and data processing. OpenAI says the fail-closed behavior is rolled out to frontier research workloads first, with the remaining research workloads to follow. Its external serving stack, the one customers use, is described as separate and as having its own way to take deployments down. All of this is OpenAI's own account of its own system.</p>
+  
+  <h2>The part I'd copy</h2>
+  <p>If Control Room is down, whether from an error or because someone disabled or tampered with it, OpenAI says all inference requests are denied until it recovers. That is the expensive choice. It means an outage in a control service stops research work, and someone had to accept that cost on purpose. The tempting alternative is to fail open so nobody gets blocked, and a kill switch that fails open is a suggestion. I'd rather defend the outage to a research team than explain why the off switch was off.</p>
+  <p>The other thing worth copying is where the check lives. The agent can't route around it by being clever or by being broken, because it never holds the decision. That is the same principle as keeping authorization outside the agent, applied to the model calls themselves.</p>
+  
+  <h2>Where 35 seconds runs out</h2>
+  <p>OpenAI is candid that the 35 seconds comes from a caching layer for inference authorization, and says it is working to get the delay to zero. I'd still plan around the number as it stands. An agent with a shell can do a lot in 35 seconds: push a branch, call an external API, delete a directory, start a process. The kill switch also stops the model producing new tokens. It doesn't stop a process the agent already launched, which keeps running after the model goes quiet. A stop on thinking is not a stop on doing.</p>
+  <p>The companion control is a gate on every action, enforced at the tool broker, keyed to the same job ID. When the job is stopped, the next shell command, network call, or credential use is refused at the moment it is attempted, not 35 seconds later. Revocation should cut model access and tool credentials in one step. In AES I want both measured as separate numbers after every drill: time from the stop decision to the last token, and time from the stop decision to the last tool call. The second number is the one that tells you what the agent could still do.</p>
+  <p>None of this takes away from the work. A fail-closed stop path enforced outside the workload is something most agent platforms don't have yet, and I'd be glad to see it extended to every place agents run.</p>
+  <p>A kill switch decides how fast the agent stops thinking. The gate on each action decides how much it could do before it did.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://openai.com/index/control-room/" target="_blank" rel="noopener noreferrer">OpenAI: Control Room</a></li>
+    <li><a href="https://runtimewire.com/article/openai-control-room-stop-research-model-workloads-35-seconds" target="_blank" rel="noopener noreferrer">RuntimeWire: OpenAI Control Room stops research model workloads in 35 seconds</a></li>
+    <li><a href="https://aiweekly.co/alerts/openai-deploys-control-room-with-35-second-kill-switch-and-fail-closed-design" target="_blank" rel="noopener noreferrer">AI Weekly: OpenAI deploys Control Room with 35-second kill switch and fail-closed design</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

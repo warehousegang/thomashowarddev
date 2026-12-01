@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Amazon says agents wrote and reviewed all of its new AWS Emulator. The interesting part is the three things they could not change: the spec, the oracle, and the gate.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>What the Agents Could Not Edit | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/what-the-agents-could-not-edit/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What the Agents Could Not Edit">
+  <meta property="og:description" content="Amazon says agents wrote and reviewed all of its new AWS Emulator. The interesting part is the three things they could not change: the spec, the oracle, and the gate.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/what-the-agents-could-not-edit/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>What the Agents Could Not Edit</h1>
+  <p class="deck">Amazon says agents wrote and reviewed all of its new AWS Emulator. The interesting part is the three things they could not change: the spec, the oracle, and the gate.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Amazon released a local emulator for AWS services on November 11, 2026, and said something I don't often see in writing from a large company: "Our team hasn't written or reviewed any of the code." Agents wrote it, agents reviewed it, agents fixed it. Every quality claim about the result is Amazon's own. What makes it worth a closer look is that the code and the tests are public, so the claim can be checked rather than taken on trust.</p>
+  <p>Per Amazon's post, the emulator's starting point was the 438 AWS API models, the machine-readable service definitions AWS already publishes. Thousands of agents worked on it over time, with hundreds running at once, split into three teams. One team writes fidelity tests. One replays those tests against the emulator and files failures as issues. One takes an issue at a time and fixes it. Every change passes a merge gate that blocks anything that doesn't compile and includes agents that review against coding standards, check security, and confirm that fidelity didn't regress. The source is released under CC0, alongside the fidelity test suite and the API models used as the spec. The repo doesn't accept pull requests.</p>
+  
+  <h2>Why this one worked</h2>
+  <p>I read this less as a story about agent capability and more as a story about problem selection. Three conditions were in place before any agent started, and none of them were things the agents could edit.</p>
+  <p>First, a machine-readable spec. The API models say exactly what each operation accepts and returns. Agents didn't have to infer intent from a ticket.</p>
+  <p>Second, an external oracle. The fidelity tests are written by agents, which would normally worry me, since an agent writing its own tests can make them agree with its own code. Here the tests are judged against real AWS behavior, and real AWS is outside the agents' reach. A wrong test shows up as a disagreement with the actual service.</p>
+  <p>Third, a gate that says no. Compilation and fidelity regressions are mechanical checks. The AI review and security steps add value, but they are model judgment, and I'd count the deterministic parts as the load-bearing ones.</p>
+  <p>Take away any of the three and I'd expect the result to degrade quickly. Most product codebases have none of them. The spec is a ticket and a conversation. The oracle is a person reading a diff. The gate is a test suite the same agent can rewrite.</p>
+  
+  <h2>What I'd check, and what I'd copy</h2>
+  <p>Because the evaluation suite is published, anyone can run it against the operations their own integration tests depend on and compare the pass rate with whatever emulator they use now. I'd do that for a small set of operations before trusting it. The README points to a folder of known gaps, which is a good sign, but I haven't seen defect or revert rates for the merge gate, and those are the numbers I'd want before calling the process proven.</p>
+  <p>For AES, the question this raises is a ranking exercise: which of my repos already has a spec a machine can read, an oracle the agents can't touch, and a gate that can't be argued with? Those are the places to give agents more autonomy first. Everywhere else, the work is building those three things, not tuning the agents.</p>
+  <p>The most important decision in this project was made before any agent ran: pick a problem where the answer key already exists, and keep it where the agents can't reach it.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://www.aboutamazon.com/news/aws/how-autonomous-ai-agents-built-aws-emulator" target="_blank" rel="noopener noreferrer">Amazon: How autonomous AI agents built AWS Emulator</a></li>
+    <li><a href="https://github.com/aws/aws-emulator" target="_blank" rel="noopener noreferrer">GitHub: aws/aws-emulator</a></li>
+    <li><a href="https://github.com/aws/aws-emulator-evaluation-suite" target="_blank" rel="noopener noreferrer">GitHub: aws/aws-emulator-evaluation-suite</a></li>
+    <li><a href="https://github.com/aws/api-models-aws" target="_blank" rel="noopener noreferrer">GitHub: aws/api-models-aws</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

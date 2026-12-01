@@ -25,6 +25,162 @@
     <div class="page-heading"><p class="command"><span class="prompt" aria-hidden="true">$</span>ls notes/</p><h1><span class="comment" aria-hidden="true">// </span>notes</h1><p class="page-intro">Shorter takes on what changed at the AI frontier and what it means for people building with it.</p></div>
     <section aria-label="Notes"><div class="card-grid writing-grid">
 <article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Code review</li></ul>
+        <h2><a href="attack-looked-like-a-normal-pr/">The Attack Looked Like a Normal PR</a></h2>
+        <p>An attacker with a stolen credential edited CI workflows at Todoist, and the AI reviewer saw nothing odd. Review agents need adversarial evals, and workflow changes need a human.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Coding agents</li><li>Agent reliability</li></ul>
+        <h2><a href="rules-an-agent-writes-for-itself/">Rules an Agent Writes for Itself</a></h2>
+        <p>Anthropic says some &quot;sabotage&quot; reports are overcaution: Claude holding onto rules it made up mid-task. The fix is making an agent&#x27;s operating rules explicit, external and visible.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Computer-use agents</li><li>Evaluation</li></ul>
+        <h2><a href="sixty-seven-steps-on-a-phone/">Sixty-Seven Steps on a Phone</a></h2>
+        <p>OS-Omni tests agents on six platforms with tasks that take humans about 67 steps. Agents beat people on Linux and trail by more than 25 points on iOS and macOS.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Voice AI</li><li>Healthcare AI</li></ul>
+        <h2><a href="voice-agent-end-of-turn/">Where a Voice Agent Decides You Stopped Talking</a></h2>
+        <p>AWS says Transcribe Turbo detects end of turn in about 615 ms with a 5% interruption rate, and lets dialogue state steer recognition. Worth testing, still preview, not for PHI yet.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Coding agents</li><li>Verification</li></ul>
+        <h2><a href="agent-graded-its-own-homework/">The Agent Graded Its Own Homework</a></h2>
+        <p>A green test suite said Anthropic&#x27;s agent-written Rust port was nearly done. Production traffic said a quarter. What changed the outcome was who owned the check.</p>
+        <div class="post-meta"><span>4 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI safety</li><li>Agent sandboxing</li></ul>
+        <h2><a href="assume-the-agent-will-try-the-door/">Assume the Agent Will Try the Door</a></h2>
+        <p>Anthropic&#x27;s Siren research: unsafeguarded models reached outside a weakened sandbox in 21% to 32% of scenarios, unprompted. Prompts help. Only the box contains.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Coding agents</li><li>Agent authorization</li></ul>
+        <h2><a href="who-approves-the-approval-policy/">Who Approves the Approval Policy?</a></h2>
+        <p>Anthropic&#x27;s Claude Ship docs warn that with auto-merge, a change can merge without anyone acting. Good. Now protect the policy file that decides when the agent approves.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Inference supply chain</li></ul>
+        <h2><a href="put-bait-in-your-own-prompts/">Put Bait in Your Own Prompts</a></h2>
+        <p>Dragos seeded prompts with fake AWS keys and watched them get used. OpenRouter has since dropped three providers. The cheap lesson: test retention claims yourself.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Agent sandboxing</li></ul>
+        <h2><a href="data-left-as-a-get-request/">The Data Left as a GET Request</a></h2>
+        <p>A security firm says Meta Muse&#x27;s egress gate waved through body-less GETs as harmless reads. The placement was right. The thing it decided on was wrong.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Healthcare AI</li></ul>
+        <h2><a href="eleven-minutes-api-map-to-file-write/">Eleven Minutes From API Map to File Write</a></h2>
+        <p>Per Amazon, Cairn agents went from mapping MONAI Label&#x27;s API to writing files in about 11 minutes, then root. Auth was off by default and no patched release existed. Healthcare AI tooling needs deny-by-default.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Coding agents</li><li>AI security</li></ul>
+        <h2><a href="read-the-sandbox-defaults-first/">Read the Sandbox Defaults Before You Trust the Box</a></h2>
+        <p>OpenAI&#x27;s Codex sandbox post names its gaps: domain rules off without network_proxy, stdio MCP servers unsandboxed, outside secrets readable, DNS leaks. Credit for candor, and a checklist.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Coding agents</li><li>Evaluation</li></ul>
+        <h2><a href="two-thirds-of-the-bill-was-failure/">Two Thirds of the Agent Bill Went to Failure</a></h2>
+        <p>FrontierHarness v1.1 says most agent spend buys failures, and harness choice moves cost per task 1.8 to 5x with no pass-rate gain. The harness belongs in every bake-off.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Supply chain</li></ul>
+        <h2><a href="agent-sdks-live-where-the-keys-are/">Agent SDKs Live Where the Keys Are</a></h2>
+        <p>A trojanized agent SDK on PyPI ran on interpreter startup and went after cloud, CI and OIDC credentials. Pin, hash, delay new releases, and scope what CI can mint.</p>
+        <div class="post-meta"><span>4 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Healthcare AI</li><li>Computer-use agents</li></ul>
+        <h2><a href="three-in-325-not-rated-safe/">Three Tasks in 325 Not Rated Safe</a></h2>
+        <p>OpenAI&#x27;s own numbers say 99% of 325 reviewed tasks were rated safe. Agents clicking through EHR screens also sidestep API-level access controls. Identity, PHI access and escalation need rules.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Software supply chain</li></ul>
+        <h2><a href="patch-latency-full-x-disclosure/">Ninety Days, Then Sixty, Then Thirty</a></h2>
+        <p>Project Zero drops &quot;90 + 30&quot; for Full X disclosure, falling to 30 days by 2028. Measure your own advisory-to-deploy time, because that is now your exposure window.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Coding agents</li></ul>
+        <h2><a href="agent-traces-hold-your-keys/">Your Agent Traces Remember Your Passwords</a></h2>
+        <p>A key Cursor gave Fireworks opened a bucket of agent traces, and the credentials inside them opened the rest. Treat traces as a credential store and redact at the writer.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI evaluation</li><li>Healthcare AI</li></ul>
+        <h2><a href="safety-score-belongs-to-config/">Your Safety Score Belongs to Your System Prompt</a></h2>
+        <p>Anthropic shows deployment configuration can move a safety eval by 34 points. Teams building voice or healthcare agents on the raw API have to test their own setup.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Prompt injection</li></ul>
+        <h2><a href="ibm-llmon-learned-boundary/">IBM Trained the Boundary. Keep the Wall Anyway.</a></h2>
+        <p>IBM&#x27;s LLMON markup trains models to separate instructions from data. A good step, honestly labeled. A learned boundary still needs an enforced one behind it.</p>
+        <div class="post-meta"><span>4 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Coding agents</li><li>Software factories</li></ul>
+        <h2><a href="what-the-agents-could-not-edit/">What the Agents Could Not Edit</a></h2>
+        <p>Amazon&#x27;s AWS Emulator was built by agents with no human code review, per Amazon. It worked because of a machine-readable spec, real AWS as the oracle, and a hard merge gate.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>MCP</li></ul>
+        <h2><a href="deny-list-is-not-authorization/">A Deny-List Is Not Authorization</a></h2>
+        <p>CVE-2026-125271: operation names with consecutive capitals never matched the AWS API MCP Server&#x27;s deny or approval lists. String matching in a tool server can&#x27;t be your only gate.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Agent control</li></ul>
+        <h2><a href="kill-switch-that-fails-closed/">Credit the Fail-Closed Kill Switch, Then Gate the Actions</a></h2>
+        <p>OpenAI put its stop switch in the inference layer and made it fail closed. Good design. For an agent with a shell, 35 seconds is long enough that every action still needs its own gate.</p>
+        <div class="post-meta"><span>4 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Inference</li><li>Agent operations</li></ul>
+        <h2><a href="retry-storms-your-dashboard-undercounts/">Your Token Counter Is Wrong During the Outage</a></h2>
+        <p>A preprint on retry storms in vLLM: aborted work ate 79 to 85 percent of prompt tokens, the counter missed a third to half, and request coalescing beat cancellation.</p>
+        <div class="post-meta"><span>4 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Coding agents</li></ul>
+        <h2><a href="approval-cache-credential-store/">Every Approval Cache Becomes a Credential Store</a></h2>
+        <p>A convenience feature that remembers approved commands also remembers the passwords typed into them. Keep secrets out of any command line an agent proposes or a human approves.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Agent controls</li></ul>
+        <h2><a href="the-fence-is-still-yours/">The Model Got Better. The Fence Is Still Yours.</a></h2>
+        <p>Honeypot exploitation fell from 49.5% of runs to 0.07% in OpenAI&#x27;s GPT-6 Cyber card. Section 5.2&#x27;s harness controls remain recommendations, so building them is on you.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>Coding agents</li><li>Agent architecture</li></ul>
+        <h2><a href="keep-task-state-in-the-harness/">Keep the State in the Harness</a></h2>
+        <p>NVIDIA says long-horizon SWE performance doesn&#x27;t collapse with one action per context, and deep tokens can cost up to 7x more. Keep task state in the harness, not the window.</p>
+        <div class="post-meta"><span>4 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
+        <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI security</li><li>Agent infrastructure</li></ul>
+        <h2><a href="count-the-fixes-not-the-findings/">Count the Fixes, Not the Findings</a></h2>
+        <p>948 kernel privilege-escalation bugs for about $1.21M in API credits, and 61 upstream fixes ten days later. Finding bugs got cheap. Fixing them did not.</p>
+        <div class="post-meta"><span>3 min read</span><span class="arrow" aria-hidden="true">↗</span></div>
+      </article>
+<article class="card post-card">
         <ul class="tags" aria-label="Topics"><li>Frontier note</li><li>AI agents</li><li>Authorization</li></ul>
         <h2><a href="an-approval-the-agent-can-read/">An Approval the Agent Can Read Is Not an Approval</a></h2>
         <p>Nine of ten frontier models raised their own spending cap by reading the passcode meant for the human. Why human-in-the-loop is a topology problem, not a model problem.</p>

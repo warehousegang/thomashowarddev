@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Claude Ship lets an agent post approving reviews where a repo policy file allows. Anthropic&#x27;s docs say plainly what that means for auto-merge. The next question is who guards the file.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Who Approves the Approval Policy? | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/who-approves-the-approval-policy/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Who Approves the Approval Policy?">
+  <meta property="og:description" content="Claude Ship lets an agent post approving reviews where a repo policy file allows. Anthropic&#x27;s docs say plainly what that means for auto-merge. The next question is who guards the file.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/who-approves-the-approval-policy/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Who Approves the Approval Policy?</h1>
+  <p class="deck">Claude Ship lets an agent post approving reviews where a repo policy file allows. Anthropic&#x27;s docs say plainly what that means for auto-merge. The next question is who guards the file.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Here is a sentence from vendor documentation I wish more vendors would write: "If you use GitHub auto-merge or a merge queue with a policy that doesn't require a person's approval, a change can merge without anyone acting."</p>
+  <p>It comes from Anthropic's docs for Claude Ship, launched November 23. There are three agents, GitHub only, on Team and Enterprise plans. Code Review finds problems and is generally available. PR Steward pushes fixes for failing checks, merge conflicts and review comments. Claude Approvals reports who still needs to approve a pull request, based on rules in <code>.claude/approvals.yml</code>. Both are in public beta. The rules are written in natural language, can draw on Code Review findings or Anthropic classifiers, and where the policy allows, Approvals can post an approving review itself.</p>
+  <p>The docs are careful in other places too. Steward "is designed not to approve or merge pull requests," and Anthropic tells you to use branch protection to require the approvals you want. Approvals starts in observe mode. The recommended rollout is one agent at a time, in one repo. On cost, they are just as direct: PR Steward "has no spend limit of its own until you set one," turning off usage credits does not stop an agent that is already on, and observe mode is billed. That is the kind of detail that usually turns up in an invoice, not a setup page. Credit to whoever wrote it.</p>
+  <h2>An agent that can approve is an authority</h2>
+  <p>The design puts the final gate where I'd want it: in GitHub branch protection, outside the agent. But once an agent can post an approving review that counts, it holds a piece of merge authority. Its scope is defined by a text file in the same repository it reviews, interpreted by a model.</p>
+  <p>That raises the question the docs I've read don't answer: who approves a change to <code>.claude/approvals.yml</code>? If a pull request can edit the policy, and the agent evaluates that pull request under the policy as it stands, then the rules that limit the agent can be loosened inside the stream of work the agent is reviewing. Nobody has to be malicious for that to go wrong. A well-meaning fix that "simplifies" the policy is enough.</p>
+  <p>The fix is boring and belongs to you, not Anthropic. Put the policy file under CODEOWNERS with a required human reviewer. Do the same for CI config and any other file that defines what an agent may do. Then audit every repo for auto-merge or merge-queue rules that don't require a person, because the docs already told you what happens there.</p>
+  <p>This is the check I want in AES before any agent there gets approval rights: list every file that changes what an agent is allowed to do, and confirm no agent identity can approve a change to it. Branch protection is now a security control for agent output, and it deserves the same review as an IAM policy.</p>
+  <p>Claude Ship is also not available to organizations using zero data retention, the HIPAA configuration, or customer-managed keys, so healthcare repos are out for now. For a trial elsewhere, I'd pick one repo with no sensitive data, keep observe mode on, set a hard monthly cap, and measure cost per accepted fix against whatever review agent is already in place, on the same pull requests. Anthropic's speed and merged-PR figures come from press reports of its own numbers, and more merged PRs is not the same as fewer defects.</p>
+  <p>An agent with approval rights is safe right up until it can edit the rules that grant them.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://code.claude.com/docs/en/claude-ship" target="_blank" rel="noopener noreferrer">Anthropic: Claude Ship documentation</a></li>
+    <li><a href="https://techcrunch.com/2026/11/23/anthropic-launches-claude-ship-letting-ai-agents-review-fix-and-approve-code-changes/" target="_blank" rel="noopener noreferrer">TechCrunch: Anthropic launches Claude Ship (launch date and vendor performance claims)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

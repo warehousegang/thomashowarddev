@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cursor&#x27;s root cause ran through a read-only bucket of coding-agent traces that held unredacted credentials. Redact secrets where the trace is written, then prove it.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Your Agent Traces Remember Your Passwords | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/agent-traces-hold-your-keys/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Your Agent Traces Remember Your Passwords">
+  <meta property="og:description" content="Cursor&#x27;s root cause ran through a read-only bucket of coding-agent traces that held unredacted credentials. Redact secrets where the trace is written, then prove it.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/agent-traces-hold-your-keys/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Your Agent Traces Remember Your Passwords</h1>
+  <p class="deck">Cursor&#x27;s root cause ran through a read-only bucket of coding-agent traces that held unredacted credentials. Redact secrets where the trace is written, then prove it.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Cursor's write-up of the Oct 29 marketplace incident reads like a chain of reasonable decisions. Cursor issued an access key to Fireworks, an inference vendor, so the two companies could share data through a read-only storage bucket. The bucket held coding-agent traces, mostly from 2025, from sessions not in Privacy Mode. Cursor says the key "was exposed by Fireworks." An attacker used it to copy the bucket.</p>
+  <p>A read-only key to a bucket of logs doesn't sound like much. Then comes the next detail: a small number of those traces contained credentials that had not been redacted.</p>
+  <p>Per Cursor's account, those credentials led into SaaS tools, and from there to select archived non-production repositories, limited support data and email, usage metrics, summaries of some agent conversations, and credentials users had sent to support. They also led to the cache that serves Cursor's VS Code marketplace, where tampered versions 2.1.312 and 2.1.313 of the Claude Code extension were available for about 11 hours. Cursor's own scope figures: at most 5,000 users requested those cached versions, fewer than 0.05% of non-Privacy-Mode users had traces exposed, and fewer than 0.01% of customers had API credentials exposed. Cursor says Privacy Mode data, production, and release signing keys weren't affected.</p>
+  <p>All of that is the company's account. As of mid-November, Fireworks' bulletins reportedly didn't mention Cursor, and no independent forensics had been published.</p>
+  <h2>Traces capture what the agent saw</h2>
+  <p>A coding agent's job is to read its environment. It runs <code>env</code> to debug a failing build. It opens <code>.env</code> to see why a test can't connect. It reads a stack trace with a connection string in it, or an error the user pasted that happens to include a bearer token. All of that lands in the trace, because the trace is supposed to be a faithful record.</p>
+  <p>That makes a trace store a credential store, whether anyone designed it as one or not. And traces get handled like logs: shared with vendors for evaluation, kept for debugging, read by keys with long lifetimes and broad scope. By my count it was the third case in a month of logs or config files turning into a credential store, after secrets committed in Claude Code's <code>settings.local.json</code> and Railway's environment variables.</p>
+  <p>Credit to Cursor for publishing the chain in enough detail to learn from. Plenty of incident updates stop at "an unauthorized third party."</p>
+  <h2>Redact at the writer</h2>
+  <p>The fix I'd prioritize is deterministic secret redaction before a trace is persisted. I don't mean a scan that runs over the bucket next week, and I don't mean asking a model to tidy its own transcript. I mean regex and entropy detectors in the code path that writes the trace, so the secret never reaches storage. A later scan finds the problem after someone may already have made a copy.</p>
+  <p>Then prove it works. Seed canary tokens (fake keys in a recognizable format that alert when used) into agent sessions, and search the trace store for them every week. If one turns up, the redactor has a gap. In AES I want that canary test running against every place agent output gets written: traces, transcripts, CI logs, and anything shipped to a vendor.</p>
+  <p>Two more steps follow from Cursor's account. List every key you've issued to an AI vendor, with its scope and expiry, and replace standing keys with short-lived, scoped ones. And rotate anything anyone ever pasted into a vendor support ticket, since Cursor names support-submitted credentials among what was exposed.</p>
+  <p>The attacker never had to break into production. They needed one log that remembered a password.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://cursor.com/blog/security-incident-update" target="_blank" rel="noopener noreferrer">Cursor: Security incident update</a></li>
+    <li><a href="https://cursor.com/blog/claude-code-extension-security-notice" target="_blank" rel="noopener noreferrer">Cursor: Claude Code extension security notice</a></li>
+    <li><a href="https://ifynx.com/blog/cursor-security-breach-fireworks-key-malicious-claude-code-extension-gulf-egypt/" target="_blank" rel="noopener noreferrer">iFynx: summary of the Cursor and Fireworks incident (third-party)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

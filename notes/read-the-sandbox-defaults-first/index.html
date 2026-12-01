@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OpenAI published how the Codex sandbox works and listed its own gaps. The list is the useful part: it tells you which settings are doing the work.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Read the Sandbox Defaults Before You Trust the Box | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/read-the-sandbox-defaults-first/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Read the Sandbox Defaults Before You Trust the Box">
+  <meta property="og:description" content="OpenAI published how the Codex sandbox works and listed its own gaps. The list is the useful part: it tells you which settings are doing the work.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/read-the-sandbox-defaults-first/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Read the Sandbox Defaults Before You Trust the Box</h1>
+  <p class="deck">OpenAI published how the Codex sandbox works and listed its own gaps. The list is the useful part: it tells you which settings are doing the work.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Here is a configuration that looks safe. You've written domain allow and deny rules for your coding agent. Deny wins. The registry is allowed, everything else is blocked. Then you read the fine print in OpenAI's own post: if the <code>network_proxy</code> feature is off, those domain rules are not enforced and network access is direct.</p>
+  <p>I want to start with credit. On November 18, OpenAI published "Inside the Codex sandbox," a detailed description of how Codex confines the commands it runs, and it included a plain list of what the sandbox does not cover. Vendors rarely do this. It is far more useful than a diagram with a lock icon on it, and I'd like to see every coding-agent vendor publish the same kind of list. This is OpenAI describing its own system; I haven't checked it against the code.</p>
+  
+  <h2>What the box is</h2>
+  <p>Codex doesn't run commands in a container. It runs them in your own environment, using each operating system's sandbox: Seatbelt on macOS (which Apple marks deprecated), bubblewrap plus seccomp on Linux, and a move to Microsoft's MXC library on Windows. The default <code>:workspace</code> profile allows writes inside the workspace, keeps <code>.git</code> and <code>.codex</code> read-only so the agent can't edit git hooks or its own config, turns the network off, and allows reads broadly, limited only by the user's own OS permissions. On top of that sit domain rules, per-command escalation that can be routed to auto-review, and an admin-enforced <code>requirements.toml</code>.</p>
+  <p>Protecting <code>.git</code> and <code>.codex</code> is a good call. Those are exactly the files an injected instruction would go after to persist past the session.</p>
+  
+  <h2>What the box isn't</h2>
+  <p>OpenAI's own list of gaps reads like a checklist. Secrets outside the repo stay readable. Code planted in a local package such as <code>node_modules</code> can run outside the sandbox when an editor executes it. Data can leak over DNS. Some programs ignore proxy environment variables (OpenAI says the OS layer then blocks their direct connections). Stdio MCP servers are not sandboxed by default. And the one I opened with: without <code>network_proxy</code>, domain rules are decoration.</p>
+  <p>Put together, the sandbox limits writes and network. It does not limit reads. If a credential is readable by the OS user running the agent, assume the agent can read it, and assume a prompt injection can ask it to. With network off that's contained. With network on through anything other than an enforced proxy, or through DNS, it isn't.</p>
+  <p>The MCP gap is the one I'd expect teams to miss. People reason about the agent's sandbox and forget that a stdio MCP server is a separate process the agent talks to, running with the user's full permissions. An MCP server with a shell tool is a door out of the box.</p>
+  <p>If your engineers use Codex, I'd do three things. Enforce <code>allowed_permission_profiles</code> in <code>requirements.toml</code>, and confirm <code>network_proxy</code> is on anywhere domain rules are configured, by testing a blocked domain rather than reading the config. Run the agent under a dedicated OS user with no secrets in its home directory: no cloud credential files, no long-lived tokens in shell profiles. And run stdio MCP servers in their own sandbox with their own narrow permissions.</p>
+  <p>The same thinking applies beyond Codex. In AES I want each runner's real boundary written down per setting, with a test that tries to cross it, because a sandbox setting that silently depends on another setting is the kind that fails in production without anyone noticing.</p>
+  <p>OpenAI told us where the walls are. The least we can do is check which ones are switched on.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://openai.com/index/inside-the-codex-sandbox/" target="_blank" rel="noopener noreferrer">OpenAI: Inside the Codex sandbox (vendor engineering post)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

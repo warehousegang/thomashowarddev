@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OpenAI says 99% of 325 EHR tasks done by its healthcare computer-use agents were rated safe. That&#x27;s a reason to evaluate, and a reason to put deterministic controls around them.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Three Tasks in 325 Not Rated Safe | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/three-in-325-not-rated-safe/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Three Tasks in 325 Not Rated Safe">
+  <meta property="og:description" content="OpenAI says 99% of 325 EHR tasks done by its healthcare computer-use agents were rated safe. That&#x27;s a reason to evaluate, and a reason to put deterministic controls around them.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/three-in-325-not-rated-safe/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Three Tasks in 325 Not Rated Safe</h1>
+  <p class="deck">OpenAI says 99% of 325 EHR tasks done by its healthcare computer-use agents were rated safe. That&#x27;s a reason to evaluate, and a reason to put deterministic controls around them.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Ninety-nine percent sounds like a passing grade. Applied to 325 tasks, it also means roughly three tasks that reviewers didn't rate safe.</p>
+  <p>That's the headline number from OpenAI's launch of computer-use agents for healthcare, announced Nov 16 at HLTH. Every performance number here is OpenAI's own. Per OpenAI's post and HIT Consultant's coverage, the GPT-6 Astra and Luna models can operate EHRs and payer portals by clicking and typing where there's no API. OpenAI says 99% of 325 reviewed tasks were rated safe; it calls the raters reviewers, and HIT Consultant describes them once as independent and once as physicians, so exactly who rated them is unclear. On HealthAdminBench, an independent Stanford benchmark that OpenAI ran its models on, Astra scored 94.3% of available rubric points and Luna 91.8%, at 8.5 cents per task for Luna. The agents are listed as available in ChatGPT for Healthcare and through the OpenAI API. OpenAI says PHI workflows must use eligible services covered by an organization's BAA, but I didn't see a statement naming which computer-use surfaces are eligible.</p>
+  <p>Some of the design described is good. In the inbox evaluation, the model drafted messages and notes that stayed unsent or unsigned until a clinician signed off. Per HIT Consultant, a partner agent from Ambience pauses to ask a clinician when chart evidence is ambiguous and logs every click for audit. Those are the right instincts.</p>
+  <h2>What the number can't tell you</h2>
+  <p>A benchmark score is a rate over someone else's tasks. Clinical safety is a property of your workflow, your patients, and what happens on the specific actions the agent gets wrong. Three tasks in 325 not rated safe could be three misfiled messages, or one wrong medication instruction reaching a patient. The percentage doesn't say which, and where one wrong write can hurt someone, what the failures are matters more than how rare they are.</p>
+  <p>There's also an architectural problem. Most PHI access controls are designed around APIs and roles: this service can read these fields, this integration can write to that queue. A computer-use agent clicking through EHR screens can do whatever the logged-in identity can see and do on screen. If that identity is a nurse's account, the agent has a nurse's reach, and none of the API-level scopes your access design relies on apply.</p>
+  <h2>Where I'd put the controls</h2>
+  <p>The controls that matter here should be deterministic and sit outside the model.</p>
+  <p>Identity comes first. The agent runs under its own dedicated EHR account, least-privilege and read-only by default, never a borrowed clinician login. Every action is attributable to the agent rather than to a person who wasn't there.</p>
+  <p>Writes and sends go through an approval step the agent can't satisfy itself: a clinician confirms the specific message or order in a place the agent can't click through. Escalation is rule-based. Keywords, chart flags, and specific task types route to a human by rule, not by the model's own sense of ambiguity.</p>
+  <p>An illustrative, fictional case: an agent working a primary-care inbox drafts a reply to a patient asking whether to keep taking a medication after a new lab result. Under these rules it can read the chart and draft the reply. It can't send it, and because the message involves a medication question, a rule routes it to a clinician queue however confident the model is.</p>
+  <p>Then rerun the evaluation on your own workflows with your own reviewers, and read every task rated unsafe, not just the rate. Get written BAA coverage that names computer use specifically before anything touches real patient data.</p>
+  <p>OpenAI's numbers earn the agents an evaluation. The safety case is the part you build around them.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://openai.com/index/advancing-computer-use-for-healthcare-teams/" target="_blank" rel="noopener noreferrer">OpenAI: Advancing computer use for healthcare teams</a></li>
+    <li><a href="https://hitconsultant.net/2026/11/16/openai-launches-healthcare-computer-use-agents-clinical-search-20-plugins/" target="_blank" rel="noopener noreferrer">HIT Consultant: OpenAI launches healthcare computer-use agents, clinical search and 20+ plugins (press coverage)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

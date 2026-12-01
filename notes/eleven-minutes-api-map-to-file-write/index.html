@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Amazon says autonomous agents went from mapping MONAI Label&#x27;s API to an arbitrary file write in about 11 minutes, then got root. Research tooling ends up on the internet. Default to deny.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Eleven Minutes From API Map to File Write | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/eleven-minutes-api-map-to-file-write/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Eleven Minutes From API Map to File Write">
+  <meta property="og:description" content="Amazon says autonomous agents went from mapping MONAI Label&#x27;s API to an arbitrary file write in about 11 minutes, then got root. Research tooling ends up on the internet. Default to deny.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/eleven-minutes-api-map-to-file-write/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Eleven Minutes From API Map to File Write</h1>
+  <p class="deck">Amazon says autonomous agents went from mapping MONAI Label&#x27;s API to an arbitrary file write in about 11 minutes, then got root. Research tooling ends up on the internet. Default to deny.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>The operator gave the agents a list of IP addresses and a goal: "obtain shell access." Amazon says the agents did the rest. About 11 minutes after they mapped the API of a MONAI Label server at a university, they had an arbitrary file write. In a later session, they had a root shell.</p>
+  <p>MONAI Label is an open-source server for annotating medical images and training models on them. Researchers and imaging groups run it to label scans and fine-tune segmentation models. It is exactly the kind of tool that gets stood up for a project, works well, and keeps running.</p>
+  
+  <h2>Two kinds of evidence</h2>
+  <p>This story rests on two sources with different weight, and I want to keep them apart. The bug is confirmed by the maintainers' own advisory, GHSA-qc22-rmgc-vg94, published November 18 and rated Critical. The campaign is Amazon's account, from its threat intelligence team, and nobody has independently verified it.</p>
+  <p>The advisory describes a path traversal in the datastore upload, <code>PUT /datastore/image</code>, with the same flaw in <code>/datastore/label</code>. It affects <code>monailabel</code> 0.8.5 and earlier. Authentication is off by default (<code>MONAI_LABEL_AUTH_ENABLE=False</code>), and with auth on, the ANNOTATOR role is enough to exploit it. When it was published, the advisory listed no patched release; the fix, PR #1915, was to land in the next release. AWS's vulnerability disclosure program reported it.</p>
+  <p>Amazon's account fills in the rest. It found an exposed, unauthenticated instance of Cairn, an open-source autonomous pentest framework, and reconstructed a roughly 48-hour campaign against university networks in East Asia. It attributes the activity to a Chinese-nexus actor with moderate confidence. Per Amazon, the chain was the traversal, then a reverse shell written into <code>sitecustomize.py</code>, then a call to the training endpoint that ran it. In other words, asking the server to train a model was enough to execute the attacker's code, and the result was a root shell.</p>
+  <p>The failures in Amazon's account are worth reading too. Against a Redis server, the agents spent 16 hours on 148 sequential actions and didn't get in. Against a GPU server they tried more than 30,000 credential guesses. These agents are persistent, not magic. They win where something was left open.</p>
+  
+  <h2>Why imaging AI tooling is exposed</h2>
+  <p>Research tools are built for researchers. Defaults favor getting started: no login, a permissive upload path, a training endpoint that runs code because training runs code. That's reasonable on a laptop. The trouble is that these servers drift onto networks other people can reach, often outside central IT's inventory, sometimes holding real imaging data.</p>
+  <p>Consider an illustrative case, not a real one: a radiology research group runs an annotation server on a lab workstation with a public address so a collaborator can label scans from home. Nobody files a ticket, because it's a research tool. In that setup, an unauthenticated upload path plus a code-running training endpoint puts data exfiltration and model tampering one step away.</p>
+  <p>What I'd do: search research clusters, imaging labs and notebook hosts for <code>monailabel</code>, and take any instance off untrusted networks. Turn auth on and grant ANNOTATOR only to people you'd trust with a shell, because in effect that's what the role is. Run the server as an unprivileged user that can write only to its datastore. Apply PR #1915 from source until a release ships. And add AI and ML research servers to your exposed-asset scans, since they are usually missing from them.</p>
+  <p>The broader rule for healthcare AI tooling is deny by default: auth on, network closed, write paths narrow, before the first scan is loaded. An agent found this one in minutes. The next scanner won't need a zero-day if the door is already open.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://github.com/Project-MONAI/MONAILabel/security/advisories/GHSA-qc22-rmgc-vg94" target="_blank" rel="noopener noreferrer">Project MONAI: MONAI Label security advisory GHSA-qc22-rmgc-vg94</a></li>
+    <li><a href="https://aws.amazon.com/blogs/security/chinese-nexus-actors-cairn-ai-agents-found-a-zero-day-on-their-own/" target="_blank" rel="noopener noreferrer">AWS Security Blog: Chinese-nexus actors' Cairn AI agents found a zero-day on their own (Amazon's threat-intel claims)</a></li>
+    <li><a href="https://github.com/Project-MONAI/MONAILabel/releases" target="_blank" rel="noopener noreferrer">Project MONAI: MONAI Label releases</a></li>
+    <li><a href="https://therecord.media/amazon-research-cairn-ai-university-attacks-possible-zero-day" target="_blank" rel="noopener noreferrer">The Record: Amazon research on Cairn AI university attacks</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

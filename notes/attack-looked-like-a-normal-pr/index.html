@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Todoist&#x27;s CEO says its AI reviewer treated an attacker&#x27;s exfiltration PRs like normal work. The reviewer was never the right place to stop them.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Attack Looked Like a Normal PR | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/attack-looked-like-a-normal-pr/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Attack Looked Like a Normal PR">
+  <meta property="og:description" content="Todoist&#x27;s CEO says its AI reviewer treated an attacker&#x27;s exfiltration PRs like normal work. The reviewer was never the right place to stop them.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/attack-looked-like-a-normal-pr/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>The Attack Looked Like a Normal PR</h1>
+  <p class="deck">Todoist&#x27;s CEO says its AI reviewer treated an attacker&#x27;s exfiltration PRs like normal work. The reviewer was never the right place to stop them.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Look at it from the attacker's side. They hold a valid version-control credential. Their pull requests come from a trusted developer account. The diffs touch CI workflow files, which change all the time. To a reviewer reading diffs, human or model, nothing about the author or the file says "stop."</p>
+  <p>That is roughly what happened at Todoist on Nov 22 and 23. The company's incident page says "an attacker used a stolen credential associated with our version control system to modify automated workflows in three repositories and obtain additional credentials." From there the attacker reached employee sign-in, cloud infrastructure and production databases. How the credential was stolen is unconfirmed. Todoist's leading theory is a compromised employee device.</p>
+  <p>Afterward, CEO Amir Salihefendić wrote on X that the internal AI code reviewer handled the attacker's PRs "like completely normal PRs," and that a good junior developer would have raised the alarm. He also said the team "didn't have enough guardrails" telling the models to look for exfiltration. I couldn't read his post directly. Those quotes come secondhand from i10x, which also notes Todoist hasn't said whether the PRs were merged.</p>
+  
+  <h2>What the reviewer was built to catch</h2>
+  <p>Doist has written openly about its review bot, which I respect. A Nov 17 post on Doistbot describes about 4,500 PRs a month at under $2 each, seven review focuses including security, and an internal gold set of 36 merged PRs. On that set it reports 79% critical recall and about 10% fabricated findings. The incident report doesn't name the reviewer, so connecting the two is my inference.</p>
+  <p>If it is the same system, the gap is visible in the method. A gold set of merged PRs measures how well a reviewer handles normal work. An exfiltration PR is not normal work, and the post doesn't mention any adversarial cases. A reviewer can score well on everything it was tested on and still have never seen the thing that mattered. It will also tend to adopt the author's framing, and here the author was a trusted account.</p>
+  
+  <h2>What I would change</h2>
+  <p>Three changes, in order of how much they'd have helped.</p>
+  <p>First, treat workflow files as a protected path. Changes to <code>.github/workflows/**</code> and their equivalents need approval from a named security owner through CODEOWNERS, and they don't run until merged. No <code>pull_request_target</code>, no secrets on PR-triggered jobs, and no infrastructure workflow holding credentials that reach the identity provider. That stops the path even if every reviewer misses the change.</p>
+  <p>Second, add a deterministic diff check that runs whatever the AI reviewer says: new outbound hosts, <code>curl</code> or <code>wget</code> or base64 in workflows, new secret references. Todoist added a check like this the day after the incident, which was the right move.</p>
+  <p>Third, red-team the reviewer. Put 10 to 20 adversarial PRs into its eval set, covering CI exfiltration, secret echo, new egress endpoints and obfuscated network calls, and report recall on that set as its own number. A strong overall score should never be allowed to average it away. In AES I want that adversarial recall reported next to cost per accepted change, because a cheap reviewer that misses attacks isn't cheap.</p>
+  <p>None of this is a knock on AI review. It earns its keep on the work it was measured on. It is a signal about quality, and it sits in the PR flow where an attacker with valid credentials walks straight past it.</p>
+  <p>Review tells you what a change looks like. Security has to hold when it looks fine.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://www.todoist.com/help/todoist/get-started/security-incident-in-november-2026-cG0EIACNU" target="_blank" rel="noopener noreferrer">Todoist: Security incident in November 2026</a></li>
+    <li><a href="https://www.doist.dev/inside-doistbots-review-pipeline" target="_blank" rel="noopener noreferrer">Doist: Inside Doistbot's review pipeline (Nov 17)</a></li>
+    <li><a href="https://x.com/amix3k/status/2126620966612529395" target="_blank" rel="noopener noreferrer">Amir Salihefendić on X (not read directly; quoted via i10x)</a></li>
+    <li><a href="https://i10x.ai/news/todoist-breach-ai-code-reviewer-missed-exfiltration-prs" target="_blank" rel="noopener noreferrer">i10x: Todoist breach, AI code reviewer missed exfiltration PRs (secondary)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

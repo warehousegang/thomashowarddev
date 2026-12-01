@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An NVIDIA preprint finds coding agents hold up even with at most one action per context. A growing transcript may be the wrong place to keep what the task knows.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Keep the State in the Harness | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/keep-task-state-in-the-harness/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Keep the State in the Harness">
+  <meta property="og:description" content="An NVIDIA preprint finds coding agents hold up even with at most one action per context. A growing transcript may be the wrong place to keep what the task knows.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/keep-task-state-in-the-harness/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Keep the State in the Harness</h1>
+  <p class="deck">An NVIDIA preprint finds coding agents hold up even with at most one action per context. A growing transcript may be the wrong place to keep what the task knows.</p>
+  <p class="meta">Thomas Howard · Frontier note · 4 min read</p>
+  <p>The default way to run a long coding agent is to keep appending. Every file read, every test run, every tool result goes onto the end of the context, and the window grows until something forces a summary. It feels safe because nothing gets thrown away. A preprint from NVIDIA suggests it is mostly expensive.</p>
+  <p>The paper is called "You don't need long context," and it has not been peer reviewed. Its abstract makes two claims I find useful. First, later tokens cost more to generate than earlier ones, and on frontier open-weight models that gap may reach 7x. Second, with frequent compaction, frontier models give up little or no accuracy on long-horizon and long-input tasks. Performance "does not collapse on long-horizon software engineering tasks even when taking at most one action per context."</p>
+  <p>That last line is the surprising one. One action per context means the model sees a compact statement of where things stand, takes a single step, and the context is rebuilt before the next step. The working memory of the task lives somewhere other than the transcript.</p>
+  <h2>Read the numbers carefully</h2>
+  <p>I read the abstract and a third-party summary, not the full paper. The summary says the authors tested compaction at the end of a conversation and after every action, on SWE-bench, Terminal-Bench 2.1, LongBench v2, and LOONG, with accuracy landing between 3.7 points below and 5.6 points above the full-history baseline. Its savings figures don't agree with each other. The headline says 3.6x to 7x, and the body says 6.5x to 54.6x. The 3.6x to 7x range looks like the cost ratio of late tokens to early ones rather than a measured saving, and the abstract itself gives no savings number at all.</p>
+  <p>A commenter on the paper's Hugging Face page asked the right question: how many tokens does the compaction step itself use? The author pointed to an appendix. Until I see that, I treat the cost claims as a direction, not a magnitude.</p>
+  <h2>What I would change</h2>
+  <p>The direction matches other work, including Ai2's StateBench, where frontier models scored 13% or less on the hardest long state-tracking tasks. Put together, the message is that a growing context is a poor place to keep task state. The model tracks it badly there, and you pay more per token for the privilege.</p>
+  <p>The alternative is ordinary engineering. Keep an explicit state record in the harness: the goal, the files touched, what was tried, which tests pass, what the reviewer rejected. Rebuild the model's context from that record at each step. A record like that can be inspected, diffed, logged, and tested. A 300,000-token transcript can't, in any practical sense.</p>
+  <p>This also helps with something I care about for other reasons. Tool output and retrieved content are untrusted. In an append-only context, an injected instruction in a tool result stays in view for every later step. If the harness decides what goes into the state record, injected text has to get past a deterministic step before it persists.</p>
+  <p>The known risk is that compaction drops a fact the task depends on. A free-text summary can quietly lose the one constraint that mattered. That is why I want the state record structured and owned by the harness, rather than a summary the model writes for itself.</p>
+  <p>The experiment I'd run in AES is simple. Take one worker class and compare three setups on the same tasks at matched budgets: full history, compaction at a fixed token budget, and per-step compaction from an explicit state record. Count the compaction tokens in the cost. Measure accepted-change rate and cost per accepted change, not benchmark accuracy. If the accepted-change rate holds, that is a cost lever that doesn't require switching providers.</p>
+  <p>The context window is a scratchpad. The task belongs to the harness.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2611.05306" target="_blank" rel="noopener noreferrer">arXiv: You don't need long context (NVIDIA preprint, not peer reviewed)</a></li>
+    <li><a href="https://huggingface.co/papers/2611.05306" target="_blank" rel="noopener noreferrer">Hugging Face: paper page and discussion</a></li>
+    <li><a href="https://aiweekly.co/alerts/arxiv-you-dont-need-long-context-paper-finds-36-7x-cost-savings-from-compaction" target="_blank" rel="noopener noreferrer">AI Weekly: summary of the paper (source of the benchmark and savings figures)</a></li>
+    <li><a href="https://huggingface.co/blog/allenai/statebench" target="_blank" rel="noopener noreferrer">Ai2: StateBench</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

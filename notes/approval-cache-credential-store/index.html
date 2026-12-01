@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Claude Code&#x27;s &quot;don&#x27;t ask again&quot; saves the exact approved command, secrets included. Apiiro found 2,539 of those secrets in 1,994 public repos.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Every Approval Cache Becomes a Credential Store | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/approval-cache-credential-store/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Every Approval Cache Becomes a Credential Store">
+  <meta property="og:description" content="Claude Code&#x27;s &quot;don&#x27;t ask again&quot; saves the exact approved command, secrets included. Apiiro found 2,539 of those secrets in 1,994 public repos.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/approval-cache-credential-store/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Every Approval Cache Becomes a Credential Store</h1>
+  <p class="deck">Claude Code&#x27;s &quot;don&#x27;t ask again&quot; saves the exact approved command, secrets included. Apiiro found 2,539 of those secrets in 1,994 public repos.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Picture an engineer asking Claude Code to check a database. The agent proposes <code>psql postgres://app:PASSWORD@db.internal/prod</code> with the real password inline. The engineer picks "Yes, and don't ask again," because they will run it twenty more times today. That choice is reasonable. It also writes the full command, password included, into a file in the project directory.</p>
+  <p>The file is <code>.claude/settings.local.json</code>. The security firm Apiiro went looking for copies of it on public GitHub and found a lot of them.</p>
+  <h2>What Apiiro found</h2>
+  <p>These are Apiiro's numbers as reported by The Hacker News. Apiiro's own post didn't load when my brief checked it, and the scan hasn't been independently verified. Apiiro found 104,185 copies of the file in 103,617 public repos. About 1.1% of them, 1,122 files, held at least one secret: 1,379 in all, including 379 database passwords, 43 SSH logins, 42 GitHub, GitLab, or npm tokens, and 23 AWS keys. Counting older versions in git history, the shared <code>settings.json</code>, and saved chat logs, the total comes to 2,539 secrets in 1,994 repos. Apiiro didn't test whether the secrets worked, but one company it notified confirmed its key was live.</p>
+  <p>The mechanism is specific. Claude Code does try to keep the file out of git: on first write, it adds the file to the user's global git excludes. That protects one machine. It never adds the file to the project's <code>.gitignore</code>, so a teammate's clone, a CI image, or a fresh laptop will commit it without complaint. In 539 of 1,105 repos Apiiro traced, a commit co-authored by Claude changed the file. The agent is often the one committing it.</p>
+  <p>As of November 8, Anthropic had not shipped a fix or responded publicly. A related GitHub issue from August 2025 was closed by a bot as "not planned" after 60 days of inactivity.</p>
+  <h2>Fair to the design, hard on the outcome</h2>
+  <p>Saving the exact approved command is a defensible default. It is precise, easy to audit, and approves only what the human saw, not a broad pattern. The global exclude shows someone thought about git. The leak comes from two ordinary things meeting: approvals stored as exact strings, and people typing secrets into commands.</p>
+  <p>The lesson reaches past one tool. Any feature that remembers what you approved also stores whatever was inside the approval. If secrets travel in command lines, the approval cache turns into a credential store, sitting in a directory the agent can write to and commit from. Approval state is security data, and it should be stored and scoped like a credential store, outside the workspace the agent controls.</p>
+  <p>The fix that lasts sits upstream of any vendor. Secrets should never appear in a command line an agent proposes or a human approves. They belong in environment variables or a secrets manager that the command reads at run time. Then the saved approval is <code>psql "$DATABASE_URL"</code>, which is harmless if it leaks.</p>
+  <p>The immediate steps are plain. Search every repo and runner image for <code>.claude/settings.local.json</code>, including git history. Rotate every secret any version of it ever held, before cleaning history, because forks and clones keep the old copies. Add the file to your org's <code>.gitignore</code> templates, and put <code>.claude/</code> paths under secret scanning and pre-commit hooks. Use pattern rules in managed settings instead of exact commands with secrets inline. In AES I want approval and allowlist state kept outside any directory the agent can commit from.</p>
+  <p>Remembering a yes is a feature. Remembering the password inside it never should have been.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again" target="_blank" rel="noopener noreferrer">Apiiro: Coding agents leaking secrets via "don't ask again" (the primary did not load; figures via The Hacker News)</a></li>
+    <li><a href="https://github.com/anthropics/claude-code/issues/5544" target="_blank" rel="noopener noreferrer">GitHub: anthropics/claude-code issue #5544</a></li>
+    <li><a href="https://thehackernews.com/2026/11/claude-codes-dont-ask-again-file.html" target="_blank" rel="noopener noreferrer">The Hacker News: Claude Code's "don't ask again" file (press coverage)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

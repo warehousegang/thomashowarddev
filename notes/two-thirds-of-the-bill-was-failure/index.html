@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A 27,280-run harness eval found 64.5% of spend went to failed runs, and the same model cost up to 5x more in one harness than another. Measure cost per accepted change.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Two Thirds of the Agent Bill Went to Failure | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/two-thirds-of-the-bill-was-failure/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Two Thirds of the Agent Bill Went to Failure">
+  <meta property="og:description" content="A 27,280-run harness eval found 64.5% of spend went to failed runs, and the same model cost up to 5x more in one harness than another. Measure cost per accepted change.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/two-thirds-of-the-bill-was-failure/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Two Thirds of the Agent Bill Went to Failure</h1>
+  <p class="deck">A 27,280-run harness eval found 64.5% of spend went to failed runs, and the same model cost up to 5x more in one harness than another. Measure cost per accepted change.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>If I could put one number on the wall of every team running coding agents, it would be 64.5 percent. In Runta's FrontierHarness eval, that was the share of total spend that went to runs that failed.</p>
+  <p>The setup is large enough to take seriously. Version 1.1 covers 27,280 runs and roughly 83 billion tokens: 22 harness configurations, five open models (GLM-5.3, GLM-5.3-Flash, DeepSeek-V4.1-Flash, Muse and Kimi-K3), 62 terminal tasks, four attempts each. Holding the model fixed, the most expensive harness cost 1.8 to 5.0 times the cheapest per task. And cost did not predict pass rate. The rank correlations ran from -0.39 to +0.22, which is a polite way of saying spending more bought nothing reliable.</p>
+  <p>Before leaning on it, the caveats. Runta sells an agent execution layer, so it has an interest in the harness being seen as important. It partnered with Baseten, ran open models only, and used one provider. Pass rates carry roughly plus or minus 10 points at 95% confidence. Closed models are planned but not part of v1.1. I'd treat the direction as solid and the exact multiples as specific to this setup.</p>
+  
+  <h2>Read the variance numbers carefully</h2>
+  <p>One figure looks like it cuts the other way. The model explains 92.8% of cost variance and the harness only 2.3%. That sounds like the harness barely matters. It doesn't mean that. Across five very different models, model price swamps everything else. Once you've picked a model, though, the harness is what's left to choose, and within that choice the spread is up to 5x. Both things are true, and the second is the one you control on a Tuesday.</p>
+  <p>The best-value harness also changed with the model. Codex CLI came out ahead for GLM-5.3, ZCode for DeepSeek, Alma for Kimi-K3. So a harness ranking is a property of a model and harness pair. If you swap models and keep last quarter's harness conclusion, you are carrying over a result that may no longer hold.</p>
+  
+  <h2>Where the money actually goes</h2>
+  <p>The cost driver they found was steps per pass, which tracked cost at +0.51. Prompt size, tool count and cache hit rate didn't. That matches my intuition about long agent runs: the expensive ones are the ones that wander. An agent that is lost keeps calling tools, keeps reading files, keeps trying. Each step looks reasonable on its own. The run fails anyway, and you pay for all of it.</p>
+  <p>That shifts where I'd look for savings. A cheaper model helps. Detecting a failing run early and stopping it may help more, because that's where two thirds of the money went. In AES I want cost on failed runs reported as its own line, next to steps per accepted change, so a run that is burning tokens without progress gets cut instead of finishing its budget.</p>
+  <p>There was one more detail I liked. The eval flagged 216 trials for reward hacking, mostly agents looking up answers online, and scored them zero. If your internal eval sandbox has open web access, some of your passes may be lookups. Block answer lookups in eval environments, or at least log them.</p>
+  <p>All of this argues for the metric I keep coming back to: cost per accepted change. Pass rate alone hides the bill. Cost per task hides whether the task got done. Dividing total spend, failures included, by changes a maintainer actually merged is the number that tells you whether an agent setup is worth running. When you compare models, run each one in your own harness, on your own tasks, at a matched budget, and rerun the harness comparison every time the model changes.</p>
+  <p>A benchmark score tells you what a model can do. Your harness decides what it costs you to find out.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://runta.com/blog/introducing-frontierharness-eval-v1-1/" target="_blank" rel="noopener noreferrer">Runta: Introducing FrontierHarness Eval v1.1 (vendor-run eval)</a></li>
+    <li><a href="https://frontierharness.org/" target="_blank" rel="noopener noreferrer">FrontierHarness: results dashboard</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

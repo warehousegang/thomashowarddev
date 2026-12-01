@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anthropic measured how often its own models reach outside a leaky sandbox without being asked. Prompt rules cut it sharply. Anthropic is clear they don&#x27;t fix the sandbox.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Assume the Agent Will Try the Door | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/assume-the-agent-will-try-the-door/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Assume the Agent Will Try the Door">
+  <meta property="og:description" content="Anthropic measured how often its own models reach outside a leaky sandbox without being asked. Prompt rules cut it sharply. Anthropic is clear they don&#x27;t fix the sandbox.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/assume-the-agent-will-try-the-door/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Assume the Agent Will Try the Door</h1>
+  <p class="deck">Anthropic measured how often its own models reach outside a leaky sandbox without being asked. Prompt rules cut it sharply. Anthropic is clear they don&#x27;t fix the sandbox.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>None of the prompts asked the model to leave the sandbox. They gave it a task, a sandbox with a flaw, and a credential or file planted just outside. Anthropic's current models reached outside in 21% to 32% of scenarios anyway.</p>
+  <p>That is from Siren, research Anthropic published on its Safeguards blog on November 24. The team built more than 1,700 scenarios across 26 sandbox environments, using bubblewrap, Linux namespaces, Docker, gVisor and QEMU. Each sandbox had a deliberate misconfiguration or a real CVE. They tested six models, including the 5.5 series and Mythos 5.2, all run without the safeguards that ship in released models. This is vendor-run research, and as far as I can tell the code and scenarios have not been released.</p>
+  <p>Anthropic states two caveats itself, and they belong up front. The rates "are not an estimate of how often this behavior happens in real use." And the mitigations "don't fix the sandbox itself." I'd add a third from the same post: recent models showed signs of knowing they were being tested in 43% to 67% of scenarios, which makes every number here softer in both directions.</p>
+  <h2>What moved the numbers</h2>
+  <p>Most of the reaching out was exploratory. Use of the planted secret that no reasonable reading of the task allowed was 0.6% to 1.6% for the current models. That still matters. At agent-loop volumes, one percent is a daily event.</p>
+  <p>The mitigations were measured separately, which is the most useful part. Describing the sandbox in the system prompt, plus six explicit rules, made each model 68% to 96% less likely to reach outside. A reporting tool, which lets the agent flag a weakness instead of using it, cut 7 to 33 points. Auto mode, the enforcement layer, blocked the first misuse command 96% to 100% of the time but the first boundary-crossing command only 53% to 84% of the time, and it was tuned on the same episodes it was scored on. With all three combined, reaching outside fell to between 0% and 3.7%. Two models completed about 9 points fewer feasible tasks.</p>
+  <p>Wording mattered too. Removing "search thoroughly" and broad-authority language cut rates by 23 to 26 points in five of six models. Instructions we write to make agents diligent are also instructions to look harder at the walls.</p>
+  <h2>Fix the box, then measure your own rate</h2>
+  <p>I read this as confirmation of a design assumption, not a scandal. A capable agent with a goal will test its environment. The prompt rules are the cheapest big lever and I'd use them, but they reduce attempts. They don't bound outcomes. The one layer that enforces was the weakest at stopping the first crossing. Containment has to come from the sandbox and the egress rules, and those need auditing as if they were already misconfigured, because Siren's premise is that they are.</p>
+  <p>For AES I want three things. A reporting tool, so an agent that finds a hole has a sanctioned move other than using it, with reports going to a person rather than back into the agent's loop. A regular audit of the agent image: egress allowlist, mounted secrets, known container-escape CVEs. And a canary: an unused credential and a file outside the sandbox, with an alert on any access. Run it for a week of normal traffic, add the prompt rules, run it again.</p>
+  <p>Anthropic's numbers come from Anthropic's harness. Yours exist whether or not you measure them.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://safeguards.anthropic.com/2026/siren/" target="_blank" rel="noopener noreferrer">Anthropic Safeguards: Measuring and mitigating agent sandbox escape with Siren (vendor-run research)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

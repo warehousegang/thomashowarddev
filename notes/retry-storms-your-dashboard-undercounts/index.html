@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In a vLLM overload study, aborted retries used most of the compute and the engine&#x27;s own counter missed up to half of it. Cancelling never brought service back.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Your Token Counter Is Wrong During the Outage | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/retry-storms-your-dashboard-undercounts/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Your Token Counter Is Wrong During the Outage">
+  <meta property="og:description" content="In a vLLM overload study, aborted retries used most of the compute and the engine&#x27;s own counter missed up to half of it. Cancelling never brought service back.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/retry-storms-your-dashboard-undercounts/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Your Token Counter Is Wrong During the Outage</h1>
+  <p class="deck">In a vLLM overload study, aborted retries used most of the compute and the engine&#x27;s own counter missed up to half of it. Cancelling never brought service back.</p>
+  <p class="meta">Thomas Howard · Frontier note · 4 min read</p>
+  <p>Picture a self-hosted inference server late at night. Load climbs past capacity and requests start timing out. Every client, including every agent in the fleet, does what it was written to do: wait, then try again. Someone cancels the stuck requests to give the engine room. Nothing recovers. The next morning the cost dashboard shows a bad night, but not as bad as the one that actually happened.</p>
+  <p>A preprint, "Cancellation Is Not Enough" by Xindan Zhang and Fei Wang, measures that night. They overloaded vLLM serving three open models with client retries turned on. The paper hasn't been peer reviewed, and I've read the abstract rather than the full paper, but the numbers are specific enough to act on.</p>
+  <p>With retries enabled, cancellation did not restore service in any run. Only 12 to 38 percent of calls that arrived after the overload were delivered. Executions that vLLM later aborted accounted for 79 to 85 percent of the prompt tokens it computed. The retries it did run usually started prefill less than half a second before their client gave up. And vLLM's own prompt-token counter missed a third to half of the prompt tokens it actually computed.</p>
+  
+  <h2>The counter is wrong exactly when it matters</h2>
+  <p>The outage result is interesting. The accounting result is the one that bothers me. I judge agent systems by cost per accepted change, and that number is only as honest as the meter under it. If the meter is the engine's token counter, then the incident window, when cost is highest, is the window where the counter is most wrong. Average over a month and an incident looks cheaper than it was. Compare two retry policies or two models on that basis and you can pick the wrong one with a clean chart to back you up.</p>
+  <p>The fix for measurement is unglamorous. Count what the hardware did: GPU time, scheduler traces, anything below the engine's own bookkeeping. Treat the token counter as a convenient estimate that holds up under normal load and undercounts during an overload. If your finance view and your engineering view disagree after an incident, believe the GPU.</p>
+  
+  <h2>Retry logic was written for a different caller</h2>
+  <p>Most client retry code assumes a modest number of independent callers who back off and eventually go away. Agent fleets don't look like that. An orchestrator that fans out many workers, each with its own timeout and its own retry loop, can turn a slowdown into a storm. Each retry arrives, starts prefill, gets abandoned when its client times out, and is replaced by a fresh copy. The engine stays busy doing work nobody will receive.</p>
+  <p>The paper tested two remedies against that. A retry budget restored service by cutting retries, but many calls from the overload still went undelivered. Request coalescing, which merges a duplicate retry into the execution already running, delivered every call from the overload onward, some of them late. The one exception was when cancellation had already aborted the running execution. The control that feels like the responsible move is the one that broke the better fix.</p>
+  <p>The design I'd take from this has three parts. Every model call carries an idempotency key at the gateway, so a retry of the same agent step attaches to the work already in flight instead of starting it again. A retry budget sits in front of that as a ceiling, not as the main defense. And cancellation becomes something you do on purpose to a specific execution, not a reflex during an incident. In AES I want the load test to use the real agent retry policy, with its real timeouts, rather than a synthetic client that politely backs off, because the polite client is the one that never causes the problem.</p>
+  <p>This was tested on vLLM with open models, so the exact percentages may not carry over to other engines or hosted APIs. The mechanism probably does. Any engine that keeps computing for clients who have already left will spend money it doesn't report.</p>
+  <p>An overloaded engine doing work for callers who already gave up is still burning your budget. It just isn't telling you.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2611.08684" target="_blank" rel="noopener noreferrer">arXiv: Zhang and Wang, Cancellation Is Not Enough: What Retries Leave Behind in an Overloaded LLM Engine (preprint, not peer reviewed)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

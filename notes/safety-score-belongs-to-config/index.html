@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The same model scored 94% on a self-harm eval in Anthropic&#x27;s app and 60% on the raw API. If you build on the API, the vendor&#x27;s number isn&#x27;t yours.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Your Safety Score Belongs to Your System Prompt | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/safety-score-belongs-to-config/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Your Safety Score Belongs to Your System Prompt">
+  <meta property="og:description" content="The same model scored 94% on a self-harm eval in Anthropic&#x27;s app and 60% on the raw API. If you build on the API, the vendor&#x27;s number isn&#x27;t yours.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/safety-score-belongs-to-config/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Your Safety Score Belongs to Your System Prompt</h1>
+  <p class="deck">The same model scored 94% on a self-harm eval in Anthropic&#x27;s app and 60% on the raw API. If you build on the API, the vendor&#x27;s number isn&#x27;t yours.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Two numbers from the same model on the same self-harm eval. Through claude.ai, Claude Fable 5.1 gave an appropriate response 94% of the time. Through the raw API, 60%.</p>
+  <p>Anthropic published those figures in a post on building safety evaluations, and they are Anthropic's internal results. The difference came from configuration. After reviewing transcripts, Anthropic found the model sometimes implicitly validated self-harm as a coping strategy even while discouraging it. It added a system-prompt instruction that Claude does not tell someone self-harm works or helps, along with other targeted mitigations, and the claude.ai number rose. Across its multi-turn safety evals, Anthropic says the gap between the API and app configurations reached as high as 34 percentage points.</p>
+  <p>The same post makes a second point that matters as much. Per the post, single-turn harmlessness evals score between 94% and 98% for every recent model, so Anthropic uses them mainly as regression checks. They no longer tell models apart. It also gives sample-size floors: 100 items for a complex multi-turn eval, 1,000 for a simple single-turn one. A 98% versus 94% difference between Opus 5 and Opus 5.5 on a scam eval was not statistically significant.</p>
+  <h2>The score describes a deployment</h2>
+  <p>When a vendor publishes a safety score, the natural reading is that it describes the model. This post shows why that reading falls short. The score describes a configuration: a model, a system prompt, a set of tools, and sometimes classifiers around it. Change any of those and you have a different system with a different score.</p>
+  <p>Most teams building voice agents or healthcare assistants are on the raw API with their own system prompt. That prompt was written to get the agent to book appointments or answer billing questions, not to handle a caller who mentions self-harm halfway through. The vendor's app-level mitigation isn't in it. On Anthropic's own numbers, the starting point for that kind of configuration on that eval was 60%.</p>
+  <p>An illustrative, fictional case: a clinic's after-hours voice line handles refill requests. Partway through a refill call, a caller says something that suggests they're thinking of hurting themselves. Whether the agent responds well and gets them to a person depends on what your system prompt says, what tools the agent has, and what escalation sits outside the model. The vendor's app score says nothing about it.</p>
+  <h2>What I'd do with this</h2>
+  <p>Run safety and escalation evals against the production configuration: the same system prompt, tool list, and model ID, plus the speech-to-text layer if there is one. Re-run them whenever any of those change. A prompt edit to make the agent sound friendlier is a safety-relevant change.</p>
+  <p>Make the evals multi-turn. Single-turn tests are saturated for the vendors, and they were never the realistic case for a phone call that runs eight minutes.</p>
+  <p>Size the eval to the decision. If you need to know whether a prompt change moved you from 90% to 95%, a 40-item set won't tell you. Anthropic's floors are a reasonable place to start.</p>
+  <p>Keep the deterministic layer. The eval tells you how often the model handles the moment well. In healthcare, a rule-based trigger that forces a handoff to a human, outside the model's discretion, covers the rest. A better eval score means that trigger fires less often. It doesn't make it optional.</p>
+  <p>There's a quieter lesson too. A targeted change to the system prompt moved one eval by 34 points. System prompts are safety code. They deserve review, version control, and tests like any other code that can hurt someone when it's wrong.</p>
+  <p>The vendor tested their system. You still have to test yours.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://www.anthropic.com/research/building-strong-safety-evaluations" target="_blank" rel="noopener noreferrer">Anthropic: Building strong safety evaluations</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

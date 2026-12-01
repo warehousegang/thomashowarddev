@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A new benchmark puts the best computer-use agent at 68.5% against a 77.3% human reference, with the widest gaps on iOS and macOS, where agents are being sold.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Sixty-Seven Steps on a Phone | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/sixty-seven-steps-on-a-phone/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Sixty-Seven Steps on a Phone">
+  <meta property="og:description" content="A new benchmark puts the best computer-use agent at 68.5% against a 77.3% human reference, with the widest gaps on iOS and macOS, where agents are being sold.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/sixty-seven-steps-on-a-phone/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Sixty-Seven Steps on a Phone</h1>
+  <p class="deck">A new benchmark puts the best computer-use agent at 68.5% against a 77.3% human reference, with the widest gaps on iOS and macOS, where agents are being sold.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>OSWorld, the benchmark behind many computer-use claims, has tasks that take a human about 15 steps. OS-Omni, a preprint posted Nov 25, has tasks that take humans 67.54 steps on average. That difference changes what a success rate means.</p>
+  <p>The paper comes from a large academic group, about 60 authors. It covers Windows, Ubuntu, macOS, iOS, Android and the web, with 48 tasks per platform plus 12 workflows that span a desktop and an Android phone. Tasks are graded by executable checks on the final state, not by a language model judging the transcript. In the authors' words, "the strongest evaluated agent, Claude Opus 5.5, reaches 68.5% average success," against a 77.3% human reference. Frontier models beat humans on Linux and trail them by more than 25 points on iOS and macOS.</p>
+  <p>I have read the abstract, not the per-model tables, and I couldn't confirm a code or data release. The arXiv comment line lists NeurIPS 2026. Treat the ranking as one paper's result until others run the harness.</p>
+  
+  <h2>Long tasks punish small error rates</h2>
+  <p>A rough illustration, not from the paper: if an agent gets each step right 99% of the time, and every step has to go right, a 15-step task succeeds about 86% of the time. A 67-step task succeeds about half the time. Real tasks allow some recovery, so the math is too harsh, but the direction holds. Per-step reliability that looks excellent on short benchmarks turns mediocre on long workflows, and long workflows are what desktop and phone agents are being sold to do.</p>
+  <p>The platform split matters for the same reason. iOS and macOS are where consumer agents are shipping, and that is where this benchmark finds the largest gap to humans. The Linux result is a good sign for agents working in terminals and servers, which is where coding agents already live. It says less about an assistant tapping through a banking app or a settings screen.</p>
+  <p>I like the grading choice. A final-state check asks whether the file exists, the setting changed, the message went out. An LLM judge reading a trajectory can be persuaded by actions that look reasonable and leave the system in the wrong state. Final-state grading is the same idea as verified task completion in production: you check the world, not the story the agent tells about it.</p>
+  
+  <h2>What I would do with it</h2>
+  <p>For anyone planning an agent that hands off from voice or chat to phone or desktop UI actions, this is a reason to keep that hand-off supervised for now. Unattended runs on iOS or macOS are where this data says failures concentrate.</p>
+  <p>When the harness is available, I would build 10 to 20 tasks shaped like real workflows, such as a web portal step followed by a confirmation on a phone, and run them with the production model and harness. For each run, record success against a final-state check, the step count and the cost per completed task. That beats any published ranking for choosing a model, because the harness and the task mix both move results.</p>
+  <p>Long tasks also argue for checkpoints. Breaking a 67-step workflow into stages, each verified against state before the next begins, turns one long chain of luck into several short ones. It also gives a human a clean place to step in.</p>
+  <p>The demos tend to run on the platforms where agents do best. The products are shipping on the ones where they do worst.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2611.34232" target="_blank" rel="noopener noreferrer">arXiv: OS-Omni (2611.34232), preprint; abstract read, per-model tables not reviewed</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

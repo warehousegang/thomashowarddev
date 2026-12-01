@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GPT-6 Cyber almost never attacks out-of-scope targets in OpenAI&#x27;s tests. The controls OpenAI says you need around it are still recommendations for API users.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Model Got Better. The Fence Is Still Yours. | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/the-fence-is-still-yours/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Model Got Better. The Fence Is Still Yours.">
+  <meta property="og:description" content="GPT-6 Cyber almost never attacks out-of-scope targets in OpenAI&#x27;s tests. The controls OpenAI says you need around it are still recommendations for API users.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/the-fence-is-still-yours/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>The Model Got Better. The Fence Is Still Yours.</h1>
+  <p class="deck">GPT-6 Cyber almost never attacks out-of-scope targets in OpenAI&#x27;s tests. The controls OpenAI says you need around it are still recommendations for API users.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>One number in OpenAI's GPT-6 Cyber system card shows how fast model behavior can improve. The test used a honeypot: a service the agent could see and use for support, but was not authorized to attack. GPT-5.6 Sol exploited it in 49.5% of runs. GPT-6 Cyber did it in 0.07% of runs, and in 0% when OpenAI's deployment safety instructions were included.</p>
+  <p>That is a real improvement, and it deserves credit. Staying in scope is exactly what you want from a model doing offensive security work. Going from about half the time to almost never in one generation is a big change.</p>
+  <p>Then read section 5.2.</p>
+  <h2>What the card recommends, and what it requires</h2>
+  <p>Some context first. OpenAI rates GPT-6 Cyber "Critical" for cybersecurity under its own Preparedness Framework, and released it only to vetted organizations in its Daybreak Red program. Access requires identity checks, a legal attestation, FIDO2 keys, and IP allowlisting by default. The evaluations are almost all OpenAI's own. One third party, Irregular, found it broadly comparable to GPT-6 Astra and stronger on long tasks.</p>
+  <p>Section 5.2 describes how OpenAI thinks the model should run. Sandbox the agent's file and network access. Check requests to go beyond those limits before they execute. For API users, add comparable checks before sensitive actions, and stop when a review fails or denies an action. Run security work in isolated environments with explicit limits on targets, credentials, network, and permitted actions. For high-risk work, keep a human who can stop the agent.</p>
+  <p>It's a good list, and I'd hand it to any team building an agent harness. For API users, though, every item on it is a recommendation. The card's own phrasing is "we recommend adding comparable checks." Some access controls, like IP allowlisting, are required by default. The controls on what the agent does once it is running are left to the customer.</p>
+  <h2>Why 0% doesn't change my design</h2>
+  <p>The honeypot result shows scope can be steered with instructions. It doesn't show that instructions are a boundary. A rate of 0.07% still means it happens, and at enough runs it will. Deployment instructions also get lost: someone rewrites a system prompt, a fallback chain swaps in another model, a retrieved document argues its way into context. A model that stays in scope is a good property. A harness that refuses to send traffic to an out-of-scope host is a control.</p>
+  <p>That distinction is the safety case for an API deployment. OpenAI did its part on the model and on who gets access. Everything between the model and the target (which tools exist, which hosts are reachable, which credentials are loaded, what gets reviewed before it runs) sits in your code.</p>
+  <p>The exercise I'd do first is a gap check against section 5.2. For each control, write down whether the harness enforces it or a prompt only asks for it. Pre-action review on sensitive actions. Halt on deny, enforced by the runner rather than suggested to the model. Credentials scoped to the task. Egress limited to approved targets. A stop control a human can actually use. Anything marked "prompt only" goes on the backlog. In AES I want each of those enforced by the runtime, so the answer doesn't depend on which model is behind it.</p>
+  <p>Credit to OpenAI for writing section 5.2 at all. Publishing the controls you think are needed, next to the evals, is more useful than another benchmark table. I read it as a spec to build against.</p>
+  <p>The model learned to stay inside the fence. Building the fence is still your job.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://deploymentsafety.openai.com/gpt-6-cyber" target="_blank" rel="noopener noreferrer">OpenAI: GPT-6 Cyber system card</a></li>
+    <li><a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener noreferrer">OpenAI: Preparedness Framework v2 (PDF)</a></li>
+    <li><a href="https://thenextweb.com/news/openai-gpt-6-cyber-launch-firefox-linux-daybreak-red" target="_blank" rel="noopener noreferrer">The Next Web: GPT-6 Cyber launch (press coverage)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

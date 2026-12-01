@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A normalization bug in AWS&#x27;s API MCP Server let denied and approval-gated calls run. The fix is a patch. The lesson is to enforce the same policy again at IAM.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>A Deny-List Is Not Authorization | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/deny-list-is-not-authorization/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="A Deny-List Is Not Authorization">
+  <meta property="og:description" content="A normalization bug in AWS&#x27;s API MCP Server let denied and approval-gated calls run. The fix is a patch. The lesson is to enforce the same policy again at IAM.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/deny-list-is-not-authorization/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>A Deny-List Is Not Authorization</h1>
+  <p class="deck">A normalization bug in AWS&#x27;s API MCP Server let denied and approval-gated calls run. The fix is a patch. The lesson is to enforce the same policy again at IAM.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Imagine you did the careful thing. You gave an agent the AWS API MCP Server so it could work in your account, and you wrote a deny-list for the operations it should never call, plus an approval list for the ones a human should confirm first. The entries were spelled correctly. For some operations, they never matched anything.</p>
+  <p>AWS published the bug on November 10 as CVE-2026-125271. Per the bulletin, the server normalized operation names incorrectly before checking them against the operator's policy. Operation names with consecutive capital letters never matched correctly written <code>denyList</code> or <code>elicitList</code> entries, so an agent could run calls the policy was meant to block or hold for approval. Versions 0.2.13 up to 1.5.0 of <code>awslabs.aws-api-mcp-server</code> are affected, 1.5.1 fixes it, and AWS says there is no workaround besides upgrading. Forks need their own patch. The AWS CNA scores it CVSS 7.8, and no exploitation had been reported when my brief covered it on November 11.</p>
+  <p>Credit where it's due. The bulletin is clear about cause, range, and fix, and it credits the researcher who reported it through coordinated disclosure. That's how this should go.</p>
+  
+  <h2>Why this keeps happening</h2>
+  <p>The bug itself is ordinary. Comparing names after transforming them is easy to get subtly wrong, and anyone who has written a case-insensitive matcher has shipped a version of it. The problem is where the check sat. The deny-list lived inside the tool server, was enforced by string comparison, and was the only thing between the agent and the call. When the comparison failed, it failed open, silently. Nothing logged a denial because nothing was denied.</p>
+  <p>The approval list failing is the part I'd underline. Elicitation is how a human stays in the loop for risky calls. A bug in name matching removed the human from the loop without anyone noticing, which is the worst way for an approval gate to break.</p>
+  <p>A list inside the tool server is a useful filter. It gives fast feedback, it stops the agent wasting calls, and it can ask a human. It is not the authority. The authority for an AWS call is IAM, which AWS evaluates on every request no matter which client sent it or how that client spells the operation name.</p>
+  
+  <h2>What I'd do</h2>
+  <p>Upgrade to 1.5.1 and patch any forks, obviously. Then treat the deny-list as a mirror of policy, not the policy. The credentials the MCP server runs with should belong to a role scoped to what the agent is supposed to do, with explicit IAM denies for the operations on the deny-list. If the server's matcher breaks again, the call reaches AWS and AWS refuses it.</p>
+  <p>Approval-gated operations need the same treatment. Keep them out of the agent's role entirely, and grant them through a separate path that a human has to trigger, so a skipped prompt can't turn into an executed call.</p>
+  <p>Then test the gate the way it fails. For every deny entry, attempt the call with the agent's credentials and confirm the refusal comes from IAM, not just the server. Add name variants to that test, including acronyms and odd capitalization, since that's exactly what this bug missed. In AES I want that check to run whenever the tool server or the policy file changes, because both can drift.</p>
+  <p>If a string comparison is the only thing between an agent and an API call, that comparison is your authorization system, and it deserves a second one behind it.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://aws.amazon.com/security/security-bulletins/2026-176-aws/" target="_blank" rel="noopener noreferrer">AWS: Security Bulletin 2026-176-AWS, CVE-2026-125271</a></li>
+    <li><a href="https://radar.offseq.com/threat/cve-2026-125271-cwe-1025-comparison-using-wrong-factors-in-aws-aws-api-mcp-server-ee646bf19083d1ce" target="_blank" rel="noopener noreferrer">OffSeq: CVE-2026-125271 (CVSS score)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Project Zero will publish bugs a fixed number of days after reporting them, fixed or not, and models patch-to-exploit time as zero. Your patch latency is the number to watch.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Ninety Days, Then Sixty, Then Thirty | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/patch-latency-full-x-disclosure/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Ninety Days, Then Sixty, Then Thirty">
+  <meta property="og:description" content="Project Zero will publish bugs a fixed number of days after reporting them, fixed or not, and models patch-to-exploit time as zero. Your patch latency is the number to watch.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/patch-latency-full-x-disclosure/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Ninety Days, Then Sixty, Then Thirty</h1>
+  <p class="deck">Project Zero will publish bugs a fixed number of days after reporting them, fixed or not, and models patch-to-exploit time as zero. Your patch latency is the number to watch.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>For years, the deal with Google Project Zero was "90 + 30." A vendor had 90 days to fix a reported bug, plus 30 days for users to install the fix, before details went public. That deal is over.</p>
+  <p>Project Zero's 2026 disclosure policy, published Nov 13, moves to what it calls Full X: vulnerabilities are disclosed X days after they're reported to the vendor, whether or not a fix has shipped. X starts at 90. On Feb 2, 2027, it becomes 60. On Jan 3, 2028, it becomes 30. The rollout grace period and most exceptions are gone, and severity isn't a factor. Bugs exploited in the wild follow Google's separate policy.</p>
+  <p>The reason given is LLMs. Project Zero says LLMs have shortened the time attackers need to reverse-engineer a patch, to the point that "zero patch-to-exploitation time is a reasonable, though imperfect, model of attacker behavior." It also says it is finding several vulnerabilities a week in targets where it once found a few a year. Those are Project Zero's own assessments, and the post doesn't publish data behind them. They match the direction of AI-assisted bug hunting elsewhere, and I'd plan as if they're right.</p>
+  <h2>The clock that matters is yours</h2>
+  <p>If patch-to-exploit time is roughly zero, exposure starts when the fix is published, not when the bug is disclosed. The vendor's speed still matters. But for most teams, the number that decides whether they get hurt is the time from an advisory to the fix running in their own production.</p>
+  <p>Project Zero has a name for this: the patch gap, the time between a fix being released and the user installing it. The old policy budgeted 30 days for it. The new one budgets nothing.</p>
+  <p>Many teams can tell you how many open Dependabot PRs they have. Far fewer can tell you their advisory-to-deploy time, which is a different number and the one that counts. I'd measure the median and the tail for critical dependencies, starting with the ones nearest the agents: inference servers, model gateways, MCP SDKs, coding-agent CLIs. That stack is young, changes fast, and is exactly where AI-assisted bug hunters are pointed. I'd expect other research groups to adopt timelines like this one, which means more public bugs that are still unpatched in your fleet.</p>
+  <p>If the median is longer than 30 days, there's now a target and a calendar to plan against: 60 days by February 2027, 30 by January 2028.</p>
+  <h2>A job agents are suited for</h2>
+  <p>There's a good use for autonomous engineering here. Dependency bumps, backports, and the verification around them are well-specified tasks with test suites as oracles. They're tedious for people and they pile up. That's the kind of work I'd point a software factory at first.</p>
+  <p>In AES, the pilot I want is dependency-advisory PRs with mandatory tests and a human merge, scored on two numbers: verified accepted patches per week, and advisory-to-deploy time. PRs opened doesn't count. An agent that opens fifty patches nobody trusts enough to merge has made the backlog longer, not the window shorter. I'd also track cost per accepted patch, so the comparison with doing it by hand stays honest.</p>
+  <p>Your patch latency used to be an internal metric. Now it is your exposure window, and someone else is counting the days.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://projectzero.google/2026/11/disclosure-policy.html" target="_blank" rel="noopener noreferrer">Google Project Zero: Policy and Disclosure, 2026 Edition</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

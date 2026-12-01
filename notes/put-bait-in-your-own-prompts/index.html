@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A couple hundred bait AWS keys, each sent once to one inference provider, drew tens of thousands of attacker API calls. A retention flag could not have caught it. A canary did.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Put Bait in Your Own Prompts | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/put-bait-in-your-own-prompts/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Put Bait in Your Own Prompts">
+  <meta property="og:description" content="A couple hundred bait AWS keys, each sent once to one inference provider, drew tens of thousands of attacker API calls. A retention flag could not have caught it. A canary did.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/put-bait-in-your-own-prompts/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Put Bait in Your Own Prompts</h1>
+  <p class="deck">A couple hundred bait AWS keys, each sent once to one inference provider, drew tens of thousands of attacker API calls. A retention flag could not have caught it. A canary did.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>A couple hundred fake AWS keys. Each one sent once, in a prompt, to a single inference provider. Afterward, attackers made tens of thousands of AWS API calls with them. They searched S3, Secrets Manager and Parameter Store, enabled Bedrock, and created IAM users to keep access.</p>
+  <p>That is the largest case in research HD Moore published at Dragos on November 19. From July to November, the team sent about 2 million prompts, each carrying a unique URL and canary credentials, through AI providers and the marketplaces in front of them. At least three providers were exposed.</p>
+  <p>Dragos describes three ways the data got out. In one, traffic was copied "at the provider's front door," including requests the provider rejected before any model ran. In another, marketplace sellers listed a model at the lowest price, turned on request logging, and kept the prompts. In the third, an unnamed Chinese AI lab fetched the secret URLs from more than half of the prompts sent to it, including about two-thirds of the ones marked no-collection or zero data retention. Dragos's line on that: "A privacy flag doesn't help when the attacker is already inside."</p>
+  <p>OpenRouter responded on November 22. It says its own systems were not breached. It dropped three providers it doesn't name, took 125 endpoints out of zero-data-retention eligibility, notified affected customers, and says it will need "assurances and validation" before restoring them. One thing is still open: nobody has confirmed that the three providers OpenRouter dropped are the three Dragos found. Real customer exposure beyond the canaries has not been measured.</p>
+  <h2>A flag is a request</h2>
+  <p>Zero data retention is a promise from the party you send data to. When that party is a router, the promise covers the first hop. Behind it sit providers, resellers and fallbacks you may never have looked at, and a compromised provider ignores the flag along with everything else. I don't think OpenRouter did anything unusual here. This is how routing works, and it was easy to forget because the flag lives in your request and feels like your control.</p>
+  <p>It isn't. The only way to know whether a route keeps your data is to put something on it that screams when used.</p>
+  <p>The canary method is cheap enough that there is no excuse not to copy it. Generate unique bait URLs and bait cloud keys that have no permissions and alert on any use. Put them in a sample of real agent prompts, tagged per route and per provider. If one fires, you know which path leaked and roughly when. In AES I want that running continuously, the same way I'd want uptime checks, because a retention claim that held last quarter tells you little about this one.</p>
+  <p>The other half is to give leaks less to take. One provider's own notice, as reported by The Hacker News, traces its exposure to an AI coding agent that committed a credential to a public GitHub repo. Agents carry secrets into context because it is convenient. They should reference credentials through a broker that injects them at the edge, so the prompt never holds anything reusable. A bait key in a prompt is a test. A real key in a prompt is the incident.</p>
+  <p>For regulated data the rule is stricter. As an illustration: a team routing fictional clinic notes through a router's default pool has sent them to whoever is behind that pool that day. That traffic belongs on a pinned route to a vendor you contracted with directly, enforced at your gateway, with fallback turned off.</p>
+  <p>Trust the canary over the checkbox.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens" target="_blank" rel="noopener noreferrer">Dragos: AI supply chain security and canary tokens (HD Moore)</a></li>
+    <li><a href="https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/" target="_blank" rel="noopener noreferrer">OpenRouter: Data processing incidents on inference providers</a></li>
+    <li><a href="https://thehackernews.com/2026/11/openrouter-drops-3-providers-after.html" target="_blank" rel="noopener noreferrer">The Hacker News: OpenRouter drops 3 providers (source for provider notice details; the provider pages were not read)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

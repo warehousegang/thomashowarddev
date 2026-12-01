@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OpenAI&#x27;s pipeline found 948 unique Linux kernel root bugs in one run. Ten days later, 61 were patched upstream. The hard part has moved.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Count the Fixes, Not the Findings | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/count-the-fixes-not-the-findings/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Count the Fixes, Not the Findings">
+  <meta property="og:description" content="OpenAI&#x27;s pipeline found 948 unique Linux kernel root bugs in one run. Ten days later, 61 were patched upstream. The hard part has moved.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/count-the-fixes-not-the-findings/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Count the Fixes, Not the Findings</h1>
+  <p class="deck">OpenAI&#x27;s pipeline found 948 unique Linux kernel root bugs in one run. Ten days later, 61 were patched upstream. The hard part has moved.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>Two numbers from the same report sit badly next to each other. In one mid-October run, OpenAI says, a pipeline built around a prototype cyber model found 948 unique local privilege-escalation bugs in the Linux kernel. Ten days after the scan finished, 61 of them were patched upstream.</p>
+  <p>Finding went from rare to bulk. Fixing did not speed up with it, and I don't think it can.</p>
+  <h2>What OpenAI reported</h2>
+  <p>These are OpenAI's own numbers. When my daily brief first covered the story, OpenAI's post would not load, and the figures came from several press write-ups that agreed with each other. I have since opened the post, and the headline figures match. No kernel maintainer had commented publicly at the time.</p>
+  <p>Scout agents picked audit targets covering roughly 7% of the kernel. The run then narrowed in stages: about 2,300 deduplicated candidate findings, 1,724 reproduced in dynamic validation, 1,169 working exploits, and 948 distinct bugs after variant analysis, each with a candidate patch. It cost $1,213,430 in API credits, about $1,280 per unique root path. OpenAI's July run found 166 at roughly $3,100 each. A human signs off before any report reaches maintainers.</p>
+  <p>Ten days on, 61 were patched upstream, 43 had patches in staging, and 299 had been reported or discussed publicly. Some headlines turned this into "948 exploits in 10 days," which mixes two counts with a timeline. The real numbers are striking enough without help.</p>
+  <h2>The bottleneck moved</h2>
+  <p>For years the scarce input in kernel security was skilled people finding bugs. A run like this makes finding cheap. The scarce input is now maintainer attention. Someone has to read each report, judge the candidate patch, check that it doesn't break something else, and merge it. Distros then have to backport. None of that got faster because the finder did.</p>
+  <p>I see the same pattern in agentic code review. A reviewer agent that files 200 comments has not done anything yet. What counts is how many of those comments became accepted changes, and what each accepted change cost. Applied here, the honest measure is 61 merged fixes, not 948 findings. I would track cost per merged fix rather than cost per finding. On the reported numbers that figure looks a lot worse, and it will improve only as fast as the people downstream can absorb the work.</p>
+  <p>Credit to OpenAI for publishing the patch counts right next to the find counts. Plenty of vendors would have shown only the big number.</p>
+  <p>There is a second gap. OpenAI discloses through a reviewed process. Anyone else running a similar pipeline does not have to, and at about $1,300 a bug, the price is within reach of well-funded attackers.</p>
+  <p>That matters most for anyone running agents. A container shares the host kernel. If an agent, or a prompt injected into it, can run code inside a container, one kernel privilege-escalation bug turns that foothold into root on the host. With hundreds of known bugs still unpatched, I treat container-only isolation as no isolation for agent-written or untrusted code.</p>
+  <p>The steps are plain. List every place agents execute code on a shared kernel: CI workers, devcontainers, review sandboxes, orchestrator runners. Move those behind a stronger boundary, such as Firecracker microVMs, gVisor, Kata, or a VM per task. Put runner hosts on a kernel update channel that will pick up the patch wave quickly when it lands. In AES, that is the boundary I want around any step that runs code an agent wrote.</p>
+  <p>Then watch the numbers that will say when this is over: upstream merges, CVE assignments, and distro backports. The 948 measures what the model can see. The 61 measures what is actually safer.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://openai.com/index/a-thousand-fewer-paths-to-root/" target="_blank" rel="noopener noreferrer">OpenAI: A thousand fewer paths to root</a></li>
+    <li><a href="https://www.phoronix.com/news/OpenAI-948-Linux-LPE-Bugs" target="_blank" rel="noopener noreferrer">Phoronix: OpenAI 948 Linux LPE bugs (press coverage)</a></li>
+    <li><a href="https://www.unite.ai/openai-pipeline-finds-948-linux-kernel-privilege-escalation-flaws/" target="_blank" rel="noopener noreferrer">Unite.AI: OpenAI pipeline finds 948 Linux kernel privilege-escalation flaws (press coverage)</a></li>
+    <li><a href="https://gbhackers.com/openais-new-cyber-ai-model-finds-948-linux-privilege-escalation-vulnerabilities/" target="_blank" rel="noopener noreferrer">GBHackers: OpenAI's new cyber AI model finds 948 Linux privilege escalation vulnerabilities (press coverage)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

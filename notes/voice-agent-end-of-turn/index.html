@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Amazon&#x27;s Transcribe Turbo preview claims end-of-turn detection in about 615 ms and per-turn hints that steer recognition. Both aim at the right problem.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Where a Voice Agent Decides You Stopped Talking | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="canonical" href="https://thomashoward.dev/notes/voice-agent-end-of-turn/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Where a Voice Agent Decides You Stopped Talking">
+  <meta property="og:description" content="Amazon&#x27;s Transcribe Turbo preview claims end-of-turn detection in about 615 ms and per-turn hints that steer recognition. Both aim at the right problem.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/voice-agent-end-of-turn/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>Where a Voice Agent Decides You Stopped Talking</h1>
+  <p class="deck">Amazon&#x27;s Transcribe Turbo preview claims end-of-turn detection in about 615 ms and per-turn hints that steer recognition. Both aim at the right problem.</p>
+  <p class="meta">Thomas Howard · Frontier note · 3 min read</p>
+  <p>A caller says, "My date of birth is March," and pauses to remember the year. A silence-based endpointer hears the pause, closes the turn, and the agent starts talking over them. The caller restarts, the agent restarts, and within half a minute the caller has stopped trusting the system. Many of the failures that make a voice agent feel broken have nothing to do with the language model. They happen in that pause.</p>
+  <p>Amazon's Transcribe Turbo preview, announced Nov 25, goes after it directly. Semantic turn-taking decides the speaker is done from content and prosody, not silence alone. AWS says it "responds in about 615 ms with a 5% interruption rate," and the setting is tunable. English is supported now, with other languages promised by the end of December.</p>
+  <p>The second feature is runtime ASR hints. On each turn, you pass the words you expect to hear, such as menu options or names. On AWS's own customer-service data, hints "raise menu-routing accuracy from 87% to 97%." AWS also reports streaming word error rate about 14% lower in English than its current model. Both features carry no extra charge.</p>
+  <p>Every one of those figures is AWS measuring AWS. Streaming Turbo is a public preview in a single region, US East (Ohio). The announcement says nothing about HIPAA eligibility, data retention or pricing.</p>
+  
+  <h2>Why the two features belong together</h2>
+  <p>Turn-taking fails in two directions. Wait too long and the agent feels slow, so the caller fills the silence. Cut in too early and the agent interrupts. A latency number without an interruption rate tells you very little, so I'm glad AWS published both. About 615 ms at 5% interruptions is a reasonable baseline to hold any current stack against.</p>
+  <p>Hints are the part I find more interesting. A voice agent usually knows what it just asked. If it asked for a member ID, the next utterance is probably letters and digits. If it read a three-item menu, the answer is likely one of three phrases. Passing that expectation to the recognizer lets dialogue state steer transcription in a way you can configure, log and test. The system decides what is plausible, and the model picks among it. That is the pattern I want wherever accuracy matters.</p>
+  <p>There is a cost to watch. A hint biases recognition toward expected words. That helps when the caller cooperates and could hurt when they go off script, with something like "I don't have my member ID" or a medication name that isn't on the list. I would measure both cases rather than assume.</p>
+  
+  <h2>What I would test, and what I wouldn't route</h2>
+  <p>The test is cheap. Take a couple hundred recorded calls, de-identified or synthetic, and replay them through the Turbo streaming preview and the current stack. Compare end-of-turn latency, interruption rate and entity accuracy, with and without hints. Score off-script turns separately, so a strong routing number doesn't hide what happens when a caller wanders.</p>
+  <p>In healthcare the gate is simpler. Picture, as an illustration, a scheduling line where callers give their name, date of birth and reason for the visit. That audio is PHI. Until Turbo appears on AWS's list of HIPAA-eligible services, it should not touch that call, however good the latency looks. Eligibility is a yes-or-no fact, and it belongs in deployment config where a check can enforce it, not in someone's memory of a launch post.</p>
+  <p>The hardest problem in a voice stack has always been knowing when to speak. It is good to see a vendor measure it in both directions.</p>
+  
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/transcribe-turbo-preview/" target="_blank" rel="noopener noreferrer">AWS What's New: Amazon Transcribe Turbo (preview)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>
