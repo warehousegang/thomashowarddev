@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Thomas Howard built Snap eHealth’s software factory: a 14-step, risk-tiered build process where Claude agents write the code overnight and people decide what ships.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The software factory: agents build it, people decide what ships | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=project-essays-2">
+  <link rel="stylesheet" href="software-factory.css?v=1">
+  <link rel="canonical" href="https://thomashoward.dev/projects/software-factory/">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/" aria-current="page">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/" aria-current="page">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+    <a class="back-link" href="../">← All projects</a>
+<article class="reading case-study">
+      <p class="eyebrow">Project essay</p>
+      <h1>The software factory: agents build it, people decide what ships</h1>
+      <p class="deck">How a small engineering team at Snap eHealth keeps five applications moving with Claude agents working overnight, and why every change still has to earn its way to production.</p>
+      <p class="meta">Thomas Howard · 8 min read</p>
+      <dl class="case-facts">
+        <div><dt>My role</dt><dd>Designed it and run it at Snap eHealth</dd></div>
+        <div><dt>Focus</dt><dd>Claude agents · Linear · CI/CD · Release safety</dd></div>
+        <div><dt>Project stage</dt><dd>In daily use · Five applications</dd></div>
+      </dl>
+      <aside class="case-summary" aria-label="At a glance">
+        <p class="case-summary__title">At a glance</p>
+        <dl>
+          <div><dt>The problem</dt><dd>Our engineering team got small while our product list got long. Agents could write the code, but a pile of agent pull requests nobody can trust is worse than no pull requests at all.</dd></div>
+          <div><dt>What I built</dt><dd>A 14-step build process, from spec to release, that agents run and people govern. Each change gets the amount of process its risk calls for, and nothing reaches patients without passing the gates for its tier.</dd></div>
+          <div><dt>Why it matters</dt><dd>Fifty to a hundred Claude agents work through 75+ Linear tickets a night. Bug turnaround went from about a week to a couple of hours.</dd></div>
+          <div><dt>The decision I’d defend</dt><dd>Risk decides how much process a change gets, not habit. A typo and a change to what our voice agent says to patients should never take the same path.</dd></div>
+        </dl>
+      </aside>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#why">Why I built it</a></li><li><a href="#night">What a night looks like</a></li><li><a href="#steps">The 14 steps</a></li><li><a href="#risk">Risk sets the path</a></li><li><a href="#legible">Keeping agent work readable</a></li><li><a href="#staging">No staging, on purpose</a></li><li><a href="#results">What changed</a></li><li><a href="#scale">At startup scale</a></li><li><a href="#founder">What I’d tell a founder</a></li></ul></nav>
+
+      <h2 id="why">Why I built it</h2>
+      <p>Snap eHealth has five applications, all at different stages. Some are live with clinics, some are being built, and one is waiting on data that arrives in January. The engineering team is small, and the list of things to build is not.</p>
+      <p>I’ve written all of my code through AI for years, so the question was never whether agents could write code. They can. The question was whether we could trust what they wrote at volume, in healthcare, without reading every line ourselves. Our senior engineer’s answer at the start was no. He expected slop, and he wasn’t wrong to. Unchecked agent output is mostly slop.</p>
+      <p>What changed his mind wasn’t a better model. It was linters, code checks and CI standing between the agent and the main branch. The software factory is that idea taken all the way from the first line of a spec to the last hour of a release.</p>
+
+      <h2 id="night">What a night looks like</h2>
+      <p>Work starts as a Linear ticket. When someone labels it, a chain of Claude agents picks it up and drafts the spec, the design note and the task contract. A Linear webhook triggers an AWS Lambda, so they start within seconds; an hourly sweep catches anything the webhook misses. A person approves the design before any code gets written.</p>
+      <p>Overnight, 50 to 100 coding agents take approved tickets and work them through the build steps. By morning there are pull requests waiting. Each one bundles up to 8 to 10 related tickets and stays under 400 changed lines, so a person can actually review it.</p>
+
+      <figure class="case-diagram sf-flow" aria-labelledby="sf-flow-title">
+        <figcaption id="sf-flow-title">How a ticket becomes a release</figcaption>
+        <div class="sf-scroll">
+        <svg viewBox="0 0 760 330" role="img" aria-labelledby="sf-flow-svg-title sf-flow-svg-desc">
+          <title id="sf-flow-svg-title">Software factory flow</title>
+          <desc id="sf-flow-svg-desc">A Linear ticket is picked up by planning agents that draft a spec, design and task contract. A person approves the design. Overnight coding agents build the change, which goes into a pull request of up to 400 lines, then CI, then review sized to the risk, then merge, deploy and a feature-flag rollout with a 24-hour watch.</desc>
+          <defs>
+            <marker id="sf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dot"/></marker>
+          </defs>
+          <text class="t-lane" x="4" y="16">PLAN · DAYTIME</text>
+          <rect class="lane" x="0" y="24" width="760" height="112" rx="10"/>
+          <text class="t-lane" x="100" y="170">BUILD AND SHIP · OVERNIGHT, THEN MORNING</text>
+          <rect class="lane" x="0" y="178" width="760" height="146" rx="10"/>
+
+          <rect class="box" x="14" y="44" width="150" height="74" rx="8"/>
+          <text class="t-title" x="28" y="72">Linear ticket</text>
+          <text class="t-sub" x="28" y="92">labeled for agents</text>
+
+          <rect class="box box--agent" x="206" y="44" width="200" height="74" rx="8"/>
+          <text class="t-title" x="220" y="72">Planning agents</text>
+          <text class="t-sub" x="220" y="92">spec · design · contract</text>
+          <text class="t-sub" x="220" y="108">Claude, chained by label</text>
+
+          <rect class="box box--gate" x="448" y="44" width="140" height="74" rx="8"/>
+          <text class="t-gate" x="462" y="66">PERSON</text>
+          <text class="t-title" x="462" y="86">Approves design</text>
+          <text class="t-sub" x="462" y="104">before any code</text>
+
+          <rect class="box box--agent" x="610" y="44" width="136" height="74" rx="8"/>
+          <text class="t-title" x="624" y="72">Coding agents</text>
+          <text class="t-sub" x="624" y="92">50–100 a night</text>
+          <text class="t-sub" x="624" y="108">75+ tickets</text>
+
+          <path class="arrow" d="M164 81 H202" marker-end="url(#sf-arrow)"/>
+          <text class="t-note" x="168" y="138">webhook → Lambda, seconds</text>
+          <path class="arrow" d="M406 81 H444" marker-end="url(#sf-arrow)"/>
+          <path class="arrow" d="M588 81 H606" marker-end="url(#sf-arrow)"/>
+          <path class="arrow" d="M678 118 V150 H75 V196" marker-end="url(#sf-arrow)"/>
+
+          <rect class="box box--agent" x="14" y="200" width="126" height="78" rx="8"/>
+          <text class="t-title" x="26" y="226">Pull request</text>
+          <text class="t-sub" x="26" y="246">8–10 tickets</text>
+          <text class="t-sub" x="26" y="262">≤ 400 lines</text>
+
+          <rect class="box box--ship" x="164" y="200" width="126" height="78" rx="8"/>
+          <text class="t-title" x="176" y="226">CI</text>
+          <text class="t-sub" x="176" y="246">tests · types</text>
+          <text class="t-sub" x="176" y="262">lint · scans · evals</text>
+
+          <rect class="box box--gate" x="314" y="200" width="138" height="78" rx="8"/>
+          <text class="t-gate" x="326" y="218">PERSON, BY RISK</text>
+          <text class="t-title" x="326" y="237">Review</text>
+          <text class="t-sub" x="326" y="254">AI, then engineer,</text>
+          <text class="t-sub" x="326" y="268">then product demo</text>
+
+          <rect class="box box--ship" x="476" y="200" width="126" height="78" rx="8"/>
+          <text class="t-title" x="488" y="226">Merge + deploy</text>
+          <text class="t-sub" x="488" y="246">tagged by commit</text>
+          <text class="t-sub" x="488" y="262">smoke tests</text>
+
+          <rect class="box box--ship" x="626" y="200" width="120" height="78" rx="8"/>
+          <text class="t-title" x="638" y="226">Flag release</text>
+          <text class="t-sub" x="638" y="246">5 → 50 → 100%</text>
+          <text class="t-sub" x="638" y="262">24-hour watch</text>
+
+          <path class="arrow" d="M140 239 H160" marker-end="url(#sf-arrow)"/>
+          <path class="arrow" d="M290 239 H310" marker-end="url(#sf-arrow)"/>
+          <path class="arrow" d="M452 239 H472" marker-end="url(#sf-arrow)"/>
+          <path class="arrow" d="M602 239 H622" marker-end="url(#sf-arrow)"/>
+          <path class="arrow arrow--dash" d="M686 278 V306 H227 V282" marker-end="url(#sf-arrow)"/>
+          <text class="t-note" x="350" y="300">a failure goes back with evidence, not a retry</text>
+        </svg>
+        </div>
+        <p class="sf-scroll-hint" aria-hidden="true">Swipe to see the whole diagram →</p>
+        <ul class="sf-legend" aria-label="Legend">
+          <li><span class="sf-swatch sf-swatch--agent" aria-hidden="true"></span>Agent work</li>
+          <li><span class="sf-swatch sf-swatch--auto" aria-hidden="true"></span>Automated check or release</li>
+          <li><span class="sf-swatch sf-swatch--gate" aria-hidden="true"></span>A person decides</li>
+        </ul>
+      </figure>
+
+      <h2 id="steps">The 14 steps</h2>
+      <p>Every change has a place in the same 14-step process. Agents do most of the typing. People own the decisions that are expensive to get wrong: what we’re building, whether the design is sound, whether the change does what the ticket asked, and whether it stays on in production.</p>
+
+      <figure class="case-diagram" aria-labelledby="sf-steps-title">
+        <figcaption id="sf-steps-title">Spec to release in 14 steps</figcaption>
+        <div class="sf-steps">
+          <section class="sf-phase" aria-labelledby="sf-plan">
+            <h3 id="sf-plan">Plan</h3>
+            <p>Decide what “done” means before anything gets built.</p>
+            <ol>
+              <li class="sf-step" data-n="1"><strong>Spec and task contract</strong><span>Acceptance criteria, plus the files in scope and the ones that are off-limits.</span><em class="who-agent">agent drafts</em></li>
+              <li class="sf-step sf-step--gate" data-n="2"><strong>Design note</strong><span>A short ADR that a second engineer reads and approves.</span><em class="who-person">person approves</em></li>
+              <li class="sf-step" data-n="3"><strong>Tests first</strong><span>Agent-drafted tests, plus evals for any AI behavior.</span><em class="who-agent">agent drafts</em></li>
+            </ol>
+          </section>
+          <section class="sf-phase" aria-labelledby="sf-build">
+            <h3 id="sf-build">Build</h3>
+            <p>Agents write the code inside the lines the contract drew.</p>
+            <ol>
+              <li class="sf-step" data-n="4"><strong>Branch from main</strong><span>Fresh branch for every pull request.</span><em>automated</em></li>
+              <li class="sf-step" data-n="5"><strong>Agent writes the code</strong><span>The engineer steers through the contract and the review.</span><em class="who-agent">agent + engineer</em></li>
+              <li class="sf-step" data-n="6"><strong>Run it in Docker</strong><span>Same container shape it will ship in.</span><em>automated</em></li>
+              <li class="sf-step" data-n="7"><strong>Local checks</strong><span>Tests, lint, format and type checks before anything leaves the box.</span><em>automated</em></li>
+            </ol>
+          </section>
+          <section class="sf-phase" aria-labelledby="sf-check">
+            <h3 id="sf-check">Check</h3>
+            <p>Prove it works, then have people agree it’s right.</p>
+            <ol>
+              <li class="sf-step" data-n="8"><strong>Pull request</strong><span>The agent drafts it. The engineer owns it and can explain every line.</span><em class="who-agent">agent + engineer</em></li>
+              <li class="sf-step" data-n="9"><strong>CI</strong><span>Lint, types, tests, Docker build, dependency and secret scanning, evals.</span><em>automated</em></li>
+              <li class="sf-step sf-step--gate" data-n="10"><strong>Review</strong><span>AI reviewer first, then an engineer, then a product demo against the acceptance criteria.</span><em class="who-person">people decide</em></li>
+            </ol>
+          </section>
+          <section class="sf-phase" aria-labelledby="sf-ship">
+            <h3 id="sf-ship">Ship</h3>
+            <p>Release slowly and keep a way back.</p>
+            <ol>
+              <li class="sf-step" data-n="11"><strong>Squash merge</strong><span>One clean commit per pull request.</span><em>automated</em></li>
+              <li class="sf-step" data-n="12"><strong>Deploy</strong><span>Tagged with the commit SHA. Migrations run, then smoke tests.</span><em>automated</em></li>
+              <li class="sf-step" data-n="13"><strong>Feature-flag release</strong><span>5%, then 50%, then 100%, with release notes.</span><em>automated</em></li>
+              <li class="sf-step sf-step--gate" data-n="14"><strong>24-hour watch</strong><span>Error rate, latency and cost. Roll back by flag or to the last tag.</span><em class="who-person">person watches</em></li>
+            </ol>
+          </section>
+        </div>
+      </figure>
+
+      <p>Two steps carry more weight than the rest. Step 1 is where agents get their boundaries. The task contract lists the files they may touch and the ones they may not, so an agent that wanders gets caught by a check rather than by luck. Step 3 puts the tests in place before the code exists, which means the agent is working toward something a person already agreed is correct.</p>
+
+      <h2 id="risk">Risk decides how many steps run</h2>
+      <p>Running all 14 steps on a typo would be silly, and people would start routing around the process. So every change falls into one of four risk tiers, and the tier decides the path. Four things never get skipped: a branch, a pull request, CI, and the checks that gate the merge.</p>
+
+      <figure class="case-diagram" aria-labelledby="sf-risk-title">
+        <figcaption id="sf-risk-title">Which steps run at each risk tier</figcaption>
+        <div class="sf-scroll">
+        <table class="sf-matrix">
+          <caption class="visually-hidden">Steps 1 to 14 by risk tier. A filled dot means the step runs; a half dot means a lighter version runs.</caption>
+          <thead>
+            <tr><th scope="col">Tier</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">Also</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1 · Trivial<small>typo, copy, config</small></th>
+              <td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot sf-dot--half" aria-label="AI review only"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td>
+              <td class="extra">Merges on passing tests and AI review</td></tr>
+            <tr><th scope="row">2 · Small bug fix<small>known, contained</small></th>
+              <td><span class="sf-dot sf-dot--half" aria-label="one-line spec"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot sf-dot--half" aria-label="AI review only"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td><td><span class="sf-dot sf-dot--off" aria-label="skipped"></span></td>
+              <td class="extra">One-line spec and a failing test that reproduces the bug</td></tr>
+            <tr><th scope="row">3 · New feature<small>new behavior</small></th>
+              <td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td>
+              <td class="extra">A person approves the merge</td></tr>
+            <tr><th scope="row">4 · High risk<small>patient data, Sally, access</small></th>
+              <td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td><td><span class="sf-dot" aria-label="runs"></span></td>
+              <td class="extra">Eval set with a pass bar, security check, feature flag, longer watch</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="sf-scroll-hint" aria-hidden="true">Swipe to see all 14 steps →</p>
+        <p class="sf-matrix-key"><span class="sf-dot" aria-hidden="true"></span>runs &nbsp;&nbsp; <span class="sf-dot sf-dot--half" aria-hidden="true"></span>lighter version &nbsp;&nbsp; <span class="sf-dot sf-dot--off" aria-hidden="true"></span>skipped</p>
+      </figure>
+
+      <p>Tier 4 exists because of Sally, our patient-facing voice agent. Anything that changes what she says, what data she can reach, or who can do what runs the whole process plus an eval set with a pass bar, a security check and a longer watch. It’s the kind of eval that once caught Sally hanging up before she finished saying goodbye in 40% of runs. A single test pass would have missed it.</p>
+      <p>Tiers 1 and 2 are where the time savings come from. Small fixes merge on passing tests and an AI review, without waiting for a person. People spend their review time on features and on anything that touches patients.</p>
+
+      <h2 id="legible">Keeping agent work readable</h2>
+      <p>The biggest risk with agent-written code isn’t that it’s wrong. It’s that nobody understands it six months later. A few rules keep that from happening:</p>
+      <ul>
+        <li>A person approves the design before code gets written.</li>
+        <li>No pull request goes over 400 changed lines.</li>
+        <li>The engineer who owns a change has to be able to explain all of it without the agent.</li>
+        <li>If a reviewer makes the same comment twice, it becomes a rule in AGENTS.md or a lint check, so no agent makes that mistake again.</li>
+        <li>Docs change in the same pull request as the code.</li>
+      </ul>
+      <p>The fourth rule does the most work over time. Every review makes the next night’s agents a little better, and the rulebook grows from real mistakes rather than from guesses.</p>
+
+      <h2 id="staging">No staging, on purpose</h2>
+      <p>We don’t have a staging environment, and with a team our size I’d rather not maintain one. Instead the checks it would have given us happen earlier and later. Migrations run against a production-shaped copy of the database filled with fake data. Tests and evals run in CI. Product signs off on a demo before the merge.</p>
+
+      <figure class="case-diagram sf-ramp" aria-labelledby="sf-ramp-title">
+        <figcaption id="sf-ramp-title">Release ramp and the way back</figcaption>
+        <div class="sf-scroll">
+        <svg viewBox="0 0 640 230" role="img" aria-labelledby="sf-ramp-svg-title sf-ramp-svg-desc">
+          <title id="sf-ramp-svg-title">Feature-flag release ramp</title>
+          <desc id="sf-ramp-svg-desc">After deploy, a feature is turned on for 5 percent of users, then 50 percent, then 100 percent, watched for 24 hours on error rate, latency and cost. At any point it can be rolled back by turning off the flag or redeploying the last tag.</desc>
+          <defs><marker id="sf-roll" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8a7a"/></marker></defs>
+          <line class="axis" x1="20" y1="160" x2="500" y2="160"/>
+          <rect class="bar" x="30" y="142" width="130" height="18" rx="3"/>
+          <text class="t-big" x="30" y="132">5%</text>
+          <text class="t-sub" x="30" y="180">deploy, smoke tests</text>
+          <rect class="bar" x="190" y="106" width="130" height="54" rx="3"/>
+          <text class="t-big" x="190" y="96">50%</text>
+          <text class="t-sub" x="190" y="180">no regressions</text>
+          <rect class="bar" x="350" y="50" width="130" height="110" rx="3"/>
+          <text class="t-big" x="350" y="40">100%</text>
+          <text class="t-sub" x="350" y="180">release notes out</text>
+          <rect x="512" y="50" width="118" height="110" rx="6" fill="none" class="watch"/>
+          <text class="t-title" x="526" y="76">24-hour watch</text>
+          <text class="t-sub" x="526" y="100">error rate</text>
+          <text class="t-sub" x="526" y="118">latency</text>
+          <text class="t-sub" x="526" y="136">cost</text>
+          <path class="roll" d="M570 166 C 560 214, 120 214, 70 192" marker-end="url(#sf-roll)"/>
+          <text class="t-roll" x="236" y="224">roll back by flag or last tag</text>
+        </svg>
+        </div>
+      </figure>
+
+      <p>Production is where the remaining risk gets handled. Every deploy is tagged with its commit, every feature sits behind a flag, and the flag goes from 5% to 50% to 100% while someone watches error rate, latency and cost for a day. If something looks wrong, we turn the flag off or redeploy the last tag. Neither one needs a meeting.</p>
+
+      <h2 id="results">What changed</h2>
+      <div class="sf-stats">
+        <div><b>75+</b><span>Linear tickets completed a night by 50 to 100 Claude agents</span></div>
+        <div><b>~1 week → hours</b><span>Typical bug turnaround, before and after the factory</span></div>
+        <div><b>50–75</b><span>Pull requests a week across five applications</span></div>
+      </div>
+      <p>The clearest example came the week of November 23. We hit a significant production bug. Using the factory’s bug-fix path (a one-line spec, a failing test that reproduced the bug, an agent fix, CI and review), it was diagnosed, fixed and released in about 37 minutes. A hotfix like that used to take three to four days.</p>
+      <p>That number comes from the process, not from anyone typing faster. The bug-fix path is short because it’s narrow: the failing test pins down the bug before anyone touches the code, so the fix has something concrete to pass.</p>
+      <p>Because the work runs overnight and all five applications sit in the same queue, we also work ahead. By the time a clinic asks for something on an app that’s still early, the groundwork is often already merged behind a flag.</p>
+
+      <h2 id="scale">The same pattern, at startup scale</h2>
+      <p>Larger companies have built the same thing. Stripe’s Minions <a href="https://blog.bytebytego.com/p/how-stripes-minions-ship-1300-prs" target="_blank" rel="noopener noreferrer">merge more than 1,300 pull requests a week</a> with no human-written code. Spotify’s Honk is <a href="https://claude.com/es/code-with-claude/session/ldn-coding-is-no-longer-the-constraint-scaling-devex-to-teams-and-agents-at-spotify" target="_blank" rel="noopener noreferrer">a background coding agent built on Claude’s Agent SDK</a>. The shape is the same as the factory’s. Work comes in as tasks, agents run unattended in isolation, and deterministic checks plus human review decide what merges.</p>
+      <p>Ours runs at a fraction of their volume, but on the same parts. Growing it means adding agent workers and review capacity, not rebuilding it. Review is the part that limits you first. That’s why the risk tiers matter, and why the rulebook keeps turning repeated review comments into automated checks.</p>
+
+      <h2 id="founder">What I’d tell a founder</h2>
+      <p><strong>Don’t judge agents by how much code they write.</strong> Judge them by how much of their output you can merge without reading every line. Put the effort into the gates, not the prompts.</p>
+      <p><strong>Let risk set the process.</strong> If a typo takes as long to ship as a new feature, people will start skipping steps, and they’ll pick the wrong ones to skip.</p>
+      <p><strong>Turn every repeated review comment into a rule.</strong> That’s how the system gets better without anyone having to remember anything.</p>
+
+    </article>
+    <aside class="related-essays" aria-labelledby="related-title"><h2 id="related-title">Explore the other projects</h2><ul><li><a href="../sally/">Sally <span aria-hidden="true">→</span></a><span>Conversational AI</span></li><li><a href="../ai-evaluation/">AI Evaluation <span aria-hidden="true">→</span></a><span>Quality &amp; evaluation</span></li><li><a href="../referral-intelligence/">Referral Intelligence <span aria-hidden="true">→</span></a><span>Decision support</span></li></ul><a class="back-link" href="../../blog/">Browse all writing →</a></aside>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>
