@@ -59,7 +59,7 @@
 <p>I would separate a development set from a held-out evaluation set, then maintain a growing regression set for known failures. Development examples help the team improve the system. The held-out set provides a less contaminated estimate of performance. Regression cases preserve hard-earned lessons. Once people repeatedly tune against a held-out set, it needs to be treated accordingly and supplemented with fresh evaluation data.</p>
 <p>Measure the workflow at several levels. Structured output can be valid while its contents are wrong. An answer can be accurate while relying on information the user was not authorized to access. A tool call can be well formed while selecting the wrong record. Task completion, evidence quality, authorization, latency, and failure handling deserve separate checks.</p>
 <p>Use deterministic assertions where the requirement can be checked directly. Use expert review and model-assisted judging for qualities that need interpretation, and compare judge decisions with human assessments. Sample repeated generations when variability matters. Break results down by task, customer segment, language, document type, or other relevant conditions so an average does not hide a concentrated failure.</p>
-<p>My <a href="../../projects/ai-evaluation/">AI evaluation work</a> follows this layered approach. The practical benefit is that a team can investigate a particular behavior instead of arguing about whether a model is “better.” As adoption grows, review a representative sample of ordinary production outcomes as well as reported failures. Users do not report every mistake.</p>
+<p>The practical benefit of this layered approach is that a team can investigate a particular behavior instead of arguing about whether a model is “better.” As adoption grows, review a representative sample of ordinary production outcomes as well as reported failures. Users do not report every mistake.</p>
 
 <h2 id="models">Choose model complexity from the failure you observe</h2>
 <p>A growing startup will encounter several problems that look similar from the outside. The model may lack relevant information. It may misunderstand instructions. A tool may return incomplete data. The product may ask for a decision that the available evidence cannot support. Each calls for a different intervention.</p>
@@ -112,7 +112,6 @@
     <aside class="related-essays" aria-labelledby="related-title">
       <h2 id="related-title">Related project essays</h2>
       <ul>
-        <li><a href="../../projects/ai-evaluation/">AI Evaluation <span aria-hidden="true">→</span></a><span>Making behavior measurable</span></li>
         <li><a href="../../projects/software-factory/">The software factory <span aria-hidden="true">→</span></a><span>Agentic engineering workflows</span></li>
         <li><a href="../../projects/sally/">Sally <span aria-hidden="true">→</span></a><span>Model roles and conversation latency</span></li>
       </ul>
