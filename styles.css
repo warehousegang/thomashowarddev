@@ -512,3 +512,42 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 @keyframes nfw-light { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .nfw-reticle, .nfw-bars rect, .nfw-lights circle, .nfw-sig { animation: none; } }
 @media (max-width: 520px) { .nfw-lights { display: none; } .nfw-dash { left: 24%; right: 6%; } .nfw-tl, .nfw-tr { letter-spacing: .08em; } }
+
+/* ---------- Homepage intro: neon terminal ---------- */
+.terminal--neon { --tn-mag: #ff4fd8; --tn-vio: #a98bff; --tn-cyan: #5ef2ff; --tn-ink: #f4ecff;
+  position: relative; max-width: none; border: 1px solid #3a2457; border-radius: 16px; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(255, 79, 216, .22), transparent 50%),
+    radial-gradient(ellipse at 0% 100%, rgba(94, 242, 255, .14), transparent 55%),
+    linear-gradient(rgba(169, 139, 255, .055) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(169, 139, 255, .055) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(155deg, #170c2a 0%, #0f0820 55%, #08050f 100%);
+  box-shadow: 0 0 0 1px rgba(255, 79, 216, .06), 0 30px 90px rgba(40, 10, 60, .45); }
+.terminal--neon::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px); }
+.terminal--neon::before { content: ""; position: absolute; left: 0; right: 0; height: 120px; top: -120px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(94, 242, 255, .07), transparent); animation: tn-sweep 7s linear infinite; }
+.terminal--neon .terminal-bar { position: relative; z-index: 1; background: rgba(10, 5, 20, .55); border-bottom: 1px solid rgba(169, 139, 255, .22); color: rgba(244, 236, 255, .6); }
+.terminal--neon .terminal-dot { background: var(--tn-mag); box-shadow: 0 0 8px rgba(255, 79, 216, .7); }
+.terminal--neon .terminal-dot:nth-child(2) { background: var(--tn-vio); box-shadow: 0 0 8px rgba(169, 139, 255, .7); }
+.terminal--neon .terminal-dot:nth-child(3) { background: var(--tn-cyan); box-shadow: 0 0 8px rgba(94, 242, 255, .7); }
+.terminal-status { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--tn-cyan, #5ef2ff); }
+.terminal-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--tn-cyan, #5ef2ff); box-shadow: 0 0 8px #5ef2ff; animation: tn-pulse 1.8s ease-in-out infinite; }
+.terminal--neon .terminal-body { position: relative; z-index: 1; padding: clamp(30px, 5vw, 56px); }
+.terminal--neon .command { color: rgba(244, 236, 255, .78); }
+.terminal--neon .prompt { color: var(--tn-mag); text-shadow: 0 0 10px rgba(255, 79, 216, .7); }
+.terminal--neon h1 { margin: 4px 0 14px; font-size: clamp(2.6rem, 7vw, 4.8rem); font-weight: 800; line-height: 1; letter-spacing: -.06em; color: var(--tn-ink);
+  background: linear-gradient(90deg, #ffd1f4 0%, var(--tn-mag) 35%, var(--tn-vio) 65%, var(--tn-cyan) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 22px rgba(255, 79, 216, .25)); }
+.terminal--neon .terminal-role { color: var(--tn-cyan); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 30px; }
+.terminal--neon .terminal-intro { color: rgba(244, 236, 255, .82); font-size: 1.05rem; max-width: 62ch; }
+.terminal--neon [data-typewriter].is-typing::after,
+.terminal--neon .terminal-intro:not(.typewriter-waiting)::after { background: var(--tn-cyan); box-shadow: 0 0 10px var(--tn-cyan); }
+.terminal--neon h1.is-typing::after { background: var(--tn-mag); box-shadow: 0 0 12px var(--tn-mag); }
+.terminal--neon .button-primary { color: #19061a; background: linear-gradient(90deg, var(--tn-mag), var(--tn-vio)); border-color: transparent; box-shadow: 0 0 24px rgba(255, 79, 216, .3); }
+.terminal--neon .button-primary:hover { color: #19061a; background: linear-gradient(90deg, #ff74e2, #bda5ff); border-color: transparent; }
+.terminal--neon .button-secondary { color: var(--tn-cyan); border-color: rgba(94, 242, 255, .5); }
+.terminal--neon .button-secondary:hover { background: rgba(94, 242, 255, .08); }
+@keyframes tn-sweep { to { top: 100%; } }
+@keyframes tn-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .terminal--neon::before, .terminal-status i { animation: none; } }
+@media (max-width: 520px) { .terminal-status { display: none; } }
