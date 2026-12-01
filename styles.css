@@ -366,3 +366,7 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
   .rih-orb span { font-size: 1.5rem; }
   .rih-orb .ri-net { width: 16px; height: 16px; }
 }
+
+/* Two-line intro: tighter gap, cursor only on the last line */
+.terminal-intro:has(+ .terminal-intro) { margin-bottom: 12px; }
+.terminal-intro:has(+ .terminal-intro)::after { content: none; display: none; }
