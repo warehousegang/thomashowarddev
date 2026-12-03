@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AWS shipped per-agent identity and a rule engine that sits outside the agent. Its own preview docs say the agent also keeps credentials that carry no identity at all.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Agent Still Has Its Old Key | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=projects-1">
+  <link rel="canonical" href="https://thomashoward.dev/notes/the-agent-still-has-its-old-key/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Agent Still Has Its Old Key">
+  <meta property="og:description" content="AWS shipped per-agent identity and a rule engine that sits outside the agent. Its own preview docs say the agent also keeps credentials that carry no identity at all.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/the-agent-still-has-its-old-key/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body class="theme-notes themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>The Agent Still Has Its Old Key</h1>
+  <p class="deck">AWS shipped per-agent identity and a rule engine that sits outside the agent. Its own preview docs say the agent also keeps credentials that carry no identity at all.</p>
+  <p class="meta">Thomas Howard · Frontier note · 4 min read</p>
+  <p>Suppose you set up AWS's new agent identity the careful way. Your claims-processing agent gets its own identity, and you add a Deny that names that identity: this agent may not write to the audit bucket. You test it, and the write is refused. Then a library in the agent makes the same write with a client created a moment too early, using credentials that carry no identity, and the Deny never applies.</p>
+  <p>That scenario is illustrative, but the gap comes straight from AWS's documentation. I want to start with what AWS got right, because most of the December 1 re:Invent agent launches point in the direction I've been arguing for in these notes.</p>
+
+  <h2>What shipped</h2>
+  <p><strong>IAM agent and workload identity</strong> is in preview in all commercial regions. Each agent gets its own SPIFFE-compliant identity, issued only after the service running it verifies what the workload is, with short-lived JWTs and X.509 certificates that renew automatically. It works on EKS, AgentCore Runtime, and AgentCore Gateway. The identity builds on existing IAM roles. In AWS's words, "the role defines what it can do," and the identity shows which agent made each request. You can reference it in IAM policies through a new condition key, <code>aws:OriginIdentity/Subject</code>, and audit it in CloudTrail.</p>
+  <p><strong>AWS Greenlight</strong> is in preview too. New agents start deny-by-default. An LLM drafts rules from your procedures, security standards, and past tool calls. Automated reasoning then checks how the rules combine, flagging conflicts and paths to resources you haven't approved, and shows you the recorded calls a change would block before you accept it. Approved rules deploy to AgentCore Gateway or Strands Box, an open-source agent sandbox. Every tool call is checked deterministically, and violations are blocked before they run, "outside your agent's harness."</p>
+  <p><strong>Bedrock Gateway</strong>, in gated preview, sets dollar limits per user, group, or IAM role. When a limit is reached, "requests stop before they reach a model," and every change to a limit is recorded in CloudTrail.</p>
+  <p>That's identity, policy, and spend, each enforced somewhere the agent can't edit. It's the right architecture.</p>
+
+  <h2>The line in the docs</h2>
+  <p>The IAM User Guide page for agent identity on AgentCore lists its preview limitations, and the first one matters most. The agent also holds its execution role's credentials <em>without</em> its identity. Calls made with those credentials don't carry the identity, and a Deny that names the agent's identity doesn't stop them.</p>
+  <p>The same page has a Python detail that turns this into an everyday bug: import <code>bedrock_agentcore</code> before creating any boto3 client. Clients created before the import use the execution role's credentials without the identity. And the page's own example notes that an Allow scoped to the agent's identity doesn't block roles that already have access. You have to add a Deny for the execution role whenever the identity doesn't match.</p>
+  <p>Credit to AWS for writing this down. It's the sentence most vendors leave out. But it means the identity is a label on some calls, not a boundary around the agent. The real ceiling is still the execution role.</p>
+  <p>Greenlight has a matching limit, as I read the docs. Enforcement happens where Greenlight is deployed: AgentCore Gateway, Strands Box, or one of the listed integrations such as Datadog's AI Gateway. A call that takes another route, such as a direct SDK call, a shell command, or an outbound connection the network allows, would never reach the engine. Support for multi-agent systems is listed as planned, and one customer quoted on the product page says Greenlight shows "which rules can't yet be enforced." That's honest, and it's also a list you need to read.</p>
+
+  <h2>What I'd do</h2>
+  <p>Scope the execution role as if the agent identity didn't exist. Whatever that role can do, the agent can do with no identity attached.</p>
+  <p>Make the gateway the only way out. If Greenlight enforces at AgentCore Gateway or Strands Box, network egress from the agent should allow nothing else, so a call that skips the engine fails at the network.</p>
+  <p>Then test the bypass, not just the happy path. Call a protected resource with the raw execution-role credentials and confirm it's refused. Create a boto3 client before the import and confirm the same. Try one tool call that goes around the gateway. In AES I want those three checks running against every agent image, because each one tests the control by the route it would fail.</p>
+  <p>For PHI, none of the AWS pages I read mention pricing or HIPAA eligibility for these previews. Keep your own enforcement in place until they do.</p>
+  <p>An identity only constrains the calls that carry it. Find the ones that don't.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/" target="_blank" rel="noopener noreferrer">AWS What's New: IAM support for agent and workload identity (preview)</a></li>
+    <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/workload-identity-agentcore.html" target="_blank" rel="noopener noreferrer">AWS IAM User Guide: Amazon Bedrock AgentCore (agent identity, preview limitations)</a></li>
+    <li><a href="https://aws.amazon.com/greenlight" target="_blank" rel="noopener noreferrer">AWS: Greenlight product page</a></li>
+    <li><a href="https://www.aboutamazon.com/news/aws/aws-greenlight-automated-reasoning-ai-agents" target="_blank" rel="noopener noreferrer">Amazon: AWS Greenlight announcement</a></li>
+    <li><a href="https://www.aboutamazon.com/news/aws/amazon-bedrock-gateway-smart-routing-reduced-ai-costs" target="_blank" rel="noopener noreferrer">Amazon: Bedrock Gateway and smart routing announcement</a></li>
+    <li><a href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/" target="_blank" rel="noopener noreferrer">AWS News Blog: AWS builds for more ambitious agents</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

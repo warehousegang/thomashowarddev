@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Amazon says Ergo ranks first among U.S. open-weight models on every coding benchmark it reports. Its own model card shows how much work the qualifier is doing.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Qualifier Is the Claim | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=projects-1">
+  <link rel="canonical" href="https://thomashoward.dev/notes/the-qualifier-is-the-claim/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Qualifier Is the Claim">
+  <meta property="og:description" content="Amazon says Ergo ranks first among U.S. open-weight models on every coding benchmark it reports. Its own model card shows how much work the qualifier is doing.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/the-qualifier-is-the-claim/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body class="theme-notes themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+<a class="back-link" href="../../notes/">← Back to notes</a><article class="reading">
+  <h1>The Qualifier Is the Claim</h1>
+  <p class="deck">Amazon says Ergo ranks first among U.S. open-weight models on every coding benchmark it reports. Its own model card shows how much work the qualifier is doing.</p>
+  <p class="meta">Thomas Howard · Frontier note · 4 min read</p>
+  <p>Amazon's launch line for Ergo is that it ranks first among U.S. open-weight models on all seven coding benchmarks it reports. Read that sentence twice. Two qualifiers sit inside it, the origin filter and the choice of which benchmarks to report, and both are doing real work.</p>
+  <p>Ergo shipped on December 1 from Amazon's Frontier Model Research group. It is a mixture-of-experts model with 1.1 trillion total parameters and 55 billion active per token, a 1M-token context window, and up to 128K tokens of output. It is generally available on Bedrock at $1 per million input tokens and $3 per million output, with cached input at $0.03. AWS quotes 400 output tokens per second on Bedrock, and a Turbo mode at 2,200 tokens per second is in limited preview with no price yet. The weights are on Hugging Face under the Amazon Ergo Open Weight License, which allows commercial use subject to an acceptable use policy.</p>
+  <p>A correction first. Early coverage, including my own first read, said AWS had published no benchmark scores. That was wrong. The AWS blog post names benchmarks without numbers, but the Hugging Face model card has a full table. It's worth reading row by row.</p>
+
+  <h2>What the table says</h2>
+  <p>The card compares Ergo with seven other open-weight models, including Moonshot's Kimi K3.1 Pro, which isn't a U.S. model. Most cells are Amazon's own runs. A dagger marks the ones taken from independently run public leaderboards.</p>
+  <p>Ergo leads on the three rows from FMR-Bench, Amazon's internal suite: AI SWE at 65.4 against Kimi's 58.6, Ultra Long Horizon at 20.5 against 13.1, and Code Quality at 32.1 against 28.1. It also leads on one public benchmark, FrontierSWE v2, at 31.5 against 29.3.</p>
+  <p>On the other three public coding benchmarks, Kimi K3.1 Pro is ahead: DeepSWE 77.9 to Ergo's 74.2, Terminal-Bench 4.0 63.3 to 46.2, and ProgramBench 24.1 to 23.5. Kimi also leads the science, ML, and professional-work rows the card reports, including Terminal-Bench Science at 35.7 to 21.3.</p>
+  <p>So "first on all seven" holds once you exclude non-U.S. models. The product page's other claim, that among all compared open models Ergo "ranks first on four of those seven benchmarks," holds too, and three of those four are Amazon's internal benchmarks. Every statement is accurate. They just answer different questions.</p>
+
+  <h2>The speed claim is on a test you can't run</h2>
+  <p>The headline cost comparison comes from somewhere else. AWS says that on its holdback evaluations, built from real Amazon business problems from retail to chip design, Ergo finished tasks 50% faster at 10% lower cost than Kimi K3.1 Pro, and 3.5 times as fast as Claude Opus 5.5 at one-tenth the cost. AWS says none of that evaluation data was used in training. That is a reasonable way to avoid contamination. It also means nobody outside Amazon can reproduce the numbers, so I read them as vendor claims about Amazon's workload, not yours.</p>
+
+  <h2>Credit where it's due</h2>
+  <p>Amazon published the rows Ergo loses. It marked which numbers came from independent leaderboards. And the limitations section is unusually plain. It says Ergo is text only, that it always reasons, which spends output tokens on simple tasks, and that its first-attempt accuracy trails the strongest closed models. It recommends letting agents test their own changes and reviewing code before merging. It says anyone who self-hosts or fine-tunes owns their own safeguards. A full safety report is described as forthcoming. That is a more honest launch artifact than most.</p>
+
+  <h2>What I'd do with it</h2>
+  <p>The "U.S." qualifier is a real filter for some buyers. If procurement or customer contracts require a U.S.-origin model, Ergo is the strongest entry in this table, and the comparison you need is Ergo against your current closed model. If origin isn't a constraint, Kimi K3.1 Pro belongs in the bake-off too.</p>
+  <p>Either way, the price per token isn't the number to decide on. A model that always reasons can cost more per finished task than its token price suggests, and a model that's cheap per task but needs a second attempt isn't cheap. In AES I'd run Ergo as one worker class on the same tasks, harness, and budget as the incumbent, and count verified completion and cost per accepted change, reasoning tokens included.</p>
+  <p>For healthcare work, the product page says Bedrock runs Ergo with zero data retention, but it doesn't mention HIPAA eligibility. Confirm that before any PHI goes near it.</p>
+  <p>Read the qualifier before the number. It usually tells you which question the number answers.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://huggingface.co/Amazon-FMR/Ergo" target="_blank" rel="noopener noreferrer">Hugging Face: Amazon-FMR/Ergo model card (benchmark table and limitations)</a></li>
+    <li><a href="https://aws.amazon.com/products/ergo" target="_blank" rel="noopener noreferrer">AWS: Amazon Ergo product page (pricing, license, ranking claims)</a></li>
+    <li><a href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/" target="_blank" rel="noopener noreferrer">AWS News Blog: AWS builds for more ambitious agents (holdback speed and cost claims)</a></li>
+    <li><a href="https://x.com/AWSOpen/status/2127891087670878264" target="_blank" rel="noopener noreferrer">AWS Open Source on X: launch post (not read directly)</a></li>
+  </ul>
+</article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>
