@@ -9,9 +9,9 @@
 .resume-toolbar .button:hover { background: #e9ecf2; border-color: #e9ecf2; color: var(--r-ink); }
 
 .resume-document { color-scheme: light; background: var(--r-paper); color: var(--r-body); border-radius: 14px; padding: clamp(28px, 6vw, 72px); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); font-family: var(--r-sans); font-size: 1rem; line-height: 1.7; -webkit-font-smoothing: antialiased; }
-.resume-document :is(h1, h2, h3) { font-family: var(--r-serif); letter-spacing: -.01em; color: var(--r-ink); text-shadow: none; }
+.resume-document :is(h1, h2, h3) { font-family: var(--mono); letter-spacing: -.04em; color: var(--r-ink); text-shadow: none; }
 .resume-document .resume-identity { padding: 0 0 30px; margin-bottom: 40px; border-bottom: 1px solid var(--r-rule); }
-.resume-document h1 { margin: 0 0 10px; font-size: clamp(2.3rem, 5vw, 3.4rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+.resume-document h1 { margin: 0 0 14px; font-size: clamp(2.3rem, 5.5vw, 3.8rem); font-weight: 800; line-height: .95; letter-spacing: -.06em; }
 .resume-document .resume-role { margin: 0 0 16px; color: var(--r-accent); font-size: 1rem; line-height: 1.6; max-width: 70ch; }
 .resume-document .resume-role strong { color: var(--r-ink); font-weight: 600; }
 .resume-document .resume-contact { margin: 2px 0 0; font-size: .9rem; line-height: 1.8; color: var(--r-muted); overflow-wrap: anywhere; }
@@ -30,10 +30,10 @@
 
 .resume-section { scroll-margin-top: 96px; }
 .resume-section + .resume-section { margin-top: 44px; padding-top: 0; border-top: 0; }
-.resume-document h2 { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; font-size: 1.35rem; font-weight: 700; }
+.resume-document h2 { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; font-size: 1.4rem; font-weight: 800; letter-spacing: -.05em; }
 .resume-document h2::after { content: ""; flex: 1; height: 1px; background: var(--r-rule); }
 .resume-section-marker { display: none; }
-.resume-document h3 { margin: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.4; }
+.resume-document h3 { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
 .resume-document h3 strong { color: inherit; font-weight: inherit; }
 .resume-document p { margin: 0 0 14px; }
 .resume-document strong { color: var(--r-ink); font-weight: 600; }
