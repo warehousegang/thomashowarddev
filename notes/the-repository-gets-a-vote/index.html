@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The official git MCP server shipped its fourth round of security fixes in under four weeks. Each round closed the settings it knew about. The real issue is a whole class: a repository&#x27;s own config is attacker input, and git has many settings that name a program to run.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Repository Gets a Vote | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=projects-1">
+  <link rel="canonical" href="https://thomashoward.dev/notes/the-repository-gets-a-vote/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Repository Gets a Vote">
+  <meta property="og:description" content="The official git MCP server shipped its fourth round of security fixes in under four weeks. Each round closed the settings it knew about. The real issue is a whole class: a repository&#x27;s own config is attacker input, and git has many settings that name a program to run.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/the-repository-gets-a-vote/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body class="theme-notes themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+    <a class="back-link" href="../">← Back to notes</a>
+    <article class="reading">
+      <p class="eyebrow">AI security · Coding agents · MCP</p>
+      <h1>The Repository Gets a Vote</h1>
+      <p class="deck">The official git MCP server shipped its fourth round of security fixes in under four weeks. Each round closed the settings it knew about. The real issue is a whole class: a repository&#x27;s own config is attacker input, and git has many settings that name a program to run.</p>
+      <p class="meta">Thomas Howard · Essay · 7 min read</p>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#sequence">Four rounds</a></li><li><a href="#class">Git has a lot of settings that run things</a></li><li><a href="#how">How does an attacker get into the config?</a></li><li><a href="#fix">Fix the class</a></li><li><a href="#beyond">It isn't just git</a></li><li><a href="#close">Credit, and the lesson</a></li></ul></nav>
+
+<p>Picture a coding agent doing something routine. It's working in a repository it didn't create, maybe a dependency it's patching or a workspace another job left behind. It finishes a fix and calls a tool to create a branch, then another to merge. Those are about the most ordinary operations in software. Until December 5, with the official git MCP server, either of them could run a program the repository itself had named.</p>
+<p>That's the fourth time in under four weeks this server has needed security fixes for some version of the same problem. I don't think the maintainers are doing a bad job. I think the bug class is bigger than any single patch, and anyone running coding agents should plan around the class rather than the latest patch.</p>
+
+<h2 id="sequence">Four rounds</h2>
+<p><code>mcp-server-git</code> is one of the reference servers in the Model Context Protocol project. It gives an agent tools like <code>git_status</code>, <code>git_diff</code>, <code>git_branch</code> and <code>git_merge</code>. Because it's an official reference server, a lot of people run it as is or copy its design.</p>
+<ul>
+  <li><strong>November 11.</strong> The maintainers fixed the obvious version of the problem: a read-only call like <code>git_status</code> on an untrusted repository could run a command named in that repository's <code>.git/config</code>. Settings like <code>core.fsmonitor</code>, <code>diff.external</code>, hooks, filter and merge drivers, and signing were in scope. The fix made every git command override those settings, and the server now refuses to run with git older than 2.31, which would ignore the overrides.</li>
+  <li><strong>November 18.</strong> Another release fixed security issues, one of which turned out to be incompletely fixed.</li>
+  <li><strong>November 27.</strong> Another release fixed six advisories in the git server. The headline one: Git LFS settings in a repository's config could make the server run programs with its own privileges through ordinary tools like status, diff, add, checkout and merge. The official Docker image installs LFS system-wide. Others in the same batch let <code>git_remote</code> leak a credential stored in an <code>insteadOf</code> setting, expanded environment variables in a path argument, and let a <code>.git</code> file point the server at a different repository.</li>
+  <li><strong>December 5.</strong> A new advisory, rated critical: before version 2026.12.5, <code>git_merge</code> and <code>git_branch</code> ran whatever program the repository's <code>gpg.program</code> setting named. The fixed version is 2026.12.5. The reproducer was sent privately to the maintainers, and the advisory doesn't list exact preconditions.</li>
+</ul>
+<p>Look at the shape of that. On November 11 the server already overrode the dangerous settings it knew about, signing included. Two weeks later, LFS settings it hadn't covered could still run programs. A week after that, the signing program setting still ran through the merge and branch tools. If you pinned the November 27 release, you were still exposed to the December issue. That's not a reason to stop pinning. It's a reason to stop treating each patch as the end of the story.</p>
+
+<h2 id="class">Git has a lot of settings that run things</h2>
+<p>Git is configurable in ways most of us never think about, and many of its settings are, in effect, "run this program when that happens." A partial list:</p>
+<ul>
+  <li><code>core.fsmonitor</code>, a command git runs to ask what changed</li>
+  <li><code>core.hooksPath</code>, which points git at a directory of hooks to execute</li>
+  <li><code>core.sshCommand</code> and <code>core.askPass</code></li>
+  <li><code>core.pager</code>, <code>core.editor</code> and <code>sequence.editor</code></li>
+  <li><code>gpg.program</code> and the SSH signing equivalents</li>
+  <li><code>diff.external</code> and textconv drivers</li>
+  <li>clean, smudge and process filters, which is how LFS works</li>
+  <li>custom merge drivers and credential helpers</li>
+</ul>
+<p>Every one of those is a reasonable feature for a human working in their own repository. Every one is a way to run code for anyone who can write to a repository's config, when something else runs git in it.</p>
+<p>Git's own maintainers have dealt with a version of this. In 2022, a vulnerability on multi-user machines let a <code>.git</code> directory created by another user in a shared parent directory make git run commands through settings like <code>core.fsmonitor</code>. Git's response wasn't to patch <code>core.fsmonitor</code>. It added <code>safe.directory</code>, which makes git refuse to use a repository owned by someone else unless you've said it's safe. They fixed the trust decision, not the individual setting.</p>
+
+<h2 id="how">How does an attacker get into the config?</h2>
+<p>This is the part that's easy to get wrong in either direction, so I want to be precise. A plain <code>git clone</code> doesn't copy the remote's <code>.git/config</code>. You can't put <code>gpg.program</code> in a repo on GitHub and have it show up in everyone's clone. That's real protection, and it's why these bugs aren't "any repo on the internet owns you."</p>
+<p>The paths that remain are the ones agents tend to create:</p>
+<ul>
+  <li><strong>Repositories that arrive as directories.</strong> A tarball with the <code>.git</code> folder included, a shared volume, a workspace a previous job or another agent left behind, a container image with a repository baked in.</li>
+  <li><strong>An agent that can write files.</strong> Coding agents edit files all day. An agent steered by injected text in an issue, a README or a tool result can be talked into editing <code>.git/config</code>. Then a perfectly normal call to merge or branch turns that file edit into code execution. That's the dangerous combination: a file-write tool plus a git tool that trusts the config it finds.</li>
+  <li><strong>Settings that do travel with the tree.</strong> Some configuration, like <code>.lfsconfig</code> and <code>.gitattributes</code>, lives in the committed files. That doesn't make every key in them dangerous, but it's a reminder that "it's just a clone" isn't the end of the analysis.</li>
+</ul>
+<p>The general rule I use: the directory is input. Whatever's in the workspace, including hidden folders, came from somewhere the agent doesn't control, and a tool that reads configuration from it is taking instructions from that place.</p>
+
+<h2 id="fix">Fix the class</h2>
+<p>Here's what I'd do for any agent that runs git, whether through this MCP server, another one or a shell.</p>
+<p><strong>Pin the fixed version today.</strong> <code>mcp-server-git</code> 2026.12.5 or later. Sweep container images, devcontainers and laptops, because MCP servers get installed in a lot of places nobody tracks.</p>
+<p><strong>Override, then allowlist.</strong> Git's command-line <code>-c</code> settings take precedence over the repository's own config, so a harness can run every git command with the known dangerous keys overridden: hooks pointed at an empty path, fsmonitor off, signing off, no external diff, no custom pager or editor, and LFS off unless you need it. Add <code>GIT_CONFIG_NOSYSTEM=1</code> and an empty global config so the host's settings don't leak in either. Put it in one wrapper that every git call goes through.</p>
+<p>But the server's own history shows an override list isn't enough by itself. It already had one after November 11, and the later advisories were settings the list didn't cover. Filter and merge drivers are worse, because the repository picks their names, so no fixed list can name them in advance. The stronger version flips the default: before any git command runs, read the repository's config and refuse to proceed if it contains any key outside a short allowlist of what you actually need, such as a handful of plain <code>core</code> keys and the <code>remote</code> and <code>branch</code> entries. An unknown setting becomes a stopped task, not a guess.</p>
+<p><strong>Consider a library instead of the binary.</strong> Pure library implementations of git generally don't shell out for hooks or signing, which removes much of this surface. You take on that library's own parsing bugs and gaps in features, so this is a tradeoff, not a free win.</p>
+<p><strong>Assume the wrapper will miss something.</strong> Run the git server inside the worker sandbox, with no host credentials and no network except what the task needs. If a repository does manage to run a program, it should land somewhere with nothing worth taking.</p>
+<p><strong>Test the class, not the CVE.</strong> Keep a small regression suite: a repository with each program-naming setting pointed at a canary script, and a test that runs every git tool the agent can call against it. The test passes if no canary ever fires. When the next advisory names a setting you didn't list, add it to the suite before you upgrade, then confirm the upgrade makes it pass.</p>
+
+<h2 id="beyond">It isn't just git</h2>
+<p>The same shape shows up anywhere a tool reads configuration from the directory it's working in. Package managers read config files from the project. Environment tools run code when you enter a directory. Build files are programs. Editors added workspace trust prompts for exactly this reason, and coding agents have started adding their own versions of the same setting.</p>
+<p>Humans get some protection from habit. We usually know where a directory came from. Agents don't. They open whatever the task points them at, and they call tools in that directory hundreds of times a day. For an agent, "do I trust this workspace?" can't be a prompt someone clicks through. It has to be a decision the harness makes before any tool runs, with a safe default when the answer is no.</p>
+
+<h2 id="close">Credit, and the lesson</h2>
+<p>Credit to the maintainers. Four rounds of fixes in under four weeks, with advisories published and versions you can pin, is a project taking security seriously under a lot of scrutiny. The faster cadence is partly because more people, and more automated tools, are now looking hard at the code agents depend on.</p>
+<p>That scrutiny isn't going to slow down, and git isn't going to get fewer settings. The fix that lasts is the one git's own maintainers chose in 2022: decide what you trust before you read the config, and don't let the repository vote on what runs.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-3r4g-w7c3-fqrx" target="_blank" rel="noopener noreferrer">GitHub advisory GHSA-3r4g-w7c3-fqrx: mcp-server-git runs gpg.program on merge and branch</a></li>
+  <li><a href="https://github.com/modelcontextprotocol/servers/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">modelcontextprotocol/servers v2.4.0 release notes (November 11 fixes)</a></li>
+  <li><a href="https://github.com/modelcontextprotocol/servers/releases/tag/v2.6.0" target="_blank" rel="noopener noreferrer">modelcontextprotocol/servers v2.6.0 release notes (November 27 fixes)</a></li>
+  <li><a href="https://github.com/advisories/GHSA-6663-fm5v-gqm5" target="_blank" rel="noopener noreferrer">GitHub advisory GHSA-6663-fm5v-gqm5: Git LFS settings run programs in mcp-server-git</a></li>
+  <li><a href="https://github.blog/open-source/git/git-security-vulnerability-announced/" target="_blank" rel="noopener noreferrer">GitHub Blog: Git security vulnerability announced (CVE-2022-24765 and safe.directory)</a></li>
+  <li><a href="https://git-scm.com/docs/git-config" target="_blank" rel="noopener noreferrer">Git documentation: git-config</a></li>
+</ul>
+
+    </article>
+    <aside class="related-essays" aria-labelledby="related-title">
+      <h2 id="related-title">Related reading</h2>
+      <ul>
+        <li><a href="../../notes/read-the-sandbox-defaults-first/">Read the Sandbox Defaults Before You Trust the Box <span aria-hidden="true">→</span></a><span>Frontier note</span></li>
+        <li><a href="../passing-is-not-accepted/">Passing Is Not the Same as Accepted <span aria-hidden="true">→</span></a><span>Essay</span></li>
+      </ul>
+      <a class="back-link" href="../">Browse all notes →</a>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

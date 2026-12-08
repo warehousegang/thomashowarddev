@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An integration platform that holds API keys for thousands of agent connectors was breached in December. No customer&#x27;s agent was reported to have misbehaved. The weak point was the place where everyone&#x27;s credentials had collected.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Where the Keys Pool | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=projects-1">
+  <link rel="canonical" href="https://thomashoward.dev/notes/where-the-keys-pool/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Where the Keys Pool">
+  <meta property="og:description" content="An integration platform that holds API keys for thousands of agent connectors was breached in December. No customer&#x27;s agent was reported to have misbehaved. The weak point was the place where everyone&#x27;s credentials had collected.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/where-the-keys-pool/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body class="theme-notes themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+    <a class="back-link" href="../">← Back to notes</a>
+    <article class="reading">
+      <p class="eyebrow">AI security · Agent infrastructure · Credentials</p>
+      <h1>Where the Keys Pool</h1>
+      <p class="deck">An integration platform that holds API keys for thousands of agent connectors was breached in December. No customer&#x27;s agent was reported to have misbehaved. The weak point was the place where everyone&#x27;s credentials had collected.</p>
+      <p class="meta">Thomas Howard · Essay · 7 min read</p>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#happened">What happened at Pipedream</a></li><li><a href="#pool">Credentials pool where the plumbing is</a></li><li><a href="#static">Static keys were the loot</a></li><li><a href="#detected">A customer raised the alarm</a></li><li><a href="#change">What I'd change</a></li><li><a href="#health">The healthcare version</a></li><li><a href="#close">The real perimeter</a></li></ul></nav>
+
+<p>Most useful agents are a short list of verbs. File the ticket. Post the summary to Slack. Update the CRM record. Pull the invoice. Every one of those verbs needs a credential for a system the agent doesn't own, and somebody has to hold that credential while the agent works.</p>
+<p>For a lot of teams, that somebody is a connector platform. You click "connect," authorize an app or paste an API key once, and from then on your agent calls a tidy tool instead of juggling auth for forty services. It's a good product idea. It also means the platform ends up holding a large share of the keys to everything its customers' agents can touch, in a form it can actually use.</p>
+<p>In the first week of December that stopped being a theoretical concern.</p>
+
+<h2 id="happened">What happened at Pipedream</h2>
+<p>Pipedream is an integration platform with thousands of app integrations. Its Connect product is used as connector infrastructure for AI agents, including some of the connectors in Perplexity's Computer product. Here is the sequence as Pipedream and Perplexity have described it on their status pages. The root cause still hasn't been published.</p>
+<ul>
+  <li><strong>December 2.</strong> An attacker exploited a vulnerability, reached Pipedream's development environment and copied some of its code. Pipedream says it detected and mitigated this the same day.</li>
+  <li><strong>December 3.</strong> The attacker used a separate flaw in Pipedream's workspace invitation system to join a limited number of customer workspaces, took some static API keys, and used them to make calls to third-party systems on behalf of some end users.</li>
+  <li><strong>December 3 to 4.</strong> Perplexity noticed malicious use of static keys stored on Pipedream and told Pipedream. It then disabled its Pipedream-powered connectors and told users to rotate any static keys connected through them. It said it had no current indication that OAuth tokens were affected.</li>
+  <li><strong>December 4.</strong> Pipedream took the whole service offline. Its status page said the incident appeared consistent with a broader pattern of attacks using the latest multi-agent frameworks. It didn't name one.</li>
+</ul>
+<p>As I write this, the platform is still coming back. Pipedream's own estimate was that Connect would return on December 8, with Workflows about a day later. We don't know how many customers or keys were affected, whether the code taken on December 2 made the December 3 attack possible, or what the entry point was.</p>
+<p>I want to be careful here. Pipedream took the painful step of shutting everything down and has published a running account, which is more than many vendors do. What happened to them could happen at any company in this layer. That's the point of writing about it.</p>
+
+<h2 id="pool">Credentials pool where the plumbing is</h2>
+<p>A password database can store hashes. A connector platform can't. To call Slack or Salesforce on your behalf, it needs the real token or key, decryptable, at runtime. Encryption at rest helps against someone who steals a disk. It does much less against someone who gets into the application that decrypts the keys for a living, or who gets added to your workspace.</p>
+<p>That second case is what makes this incident worth studying. Read the description again: the flaw was in workspace invitations. The attacker didn't need to break the key vault. They needed to become a member of the workspace, and membership came with the keys. Being added to a group was treated as being authorized to use everything the group held.</p>
+<p>The same layer keeps getting bigger. Connector platforms, hosted MCP gateways, model gateways that hold your provider keys, CI systems that hold deploy credentials. Each one exists to save agents from managing credentials, so each one becomes the place where credentials collect. If you draw your agent architecture and color every box that holds a usable secret for a system you don't own, the colored boxes are your real perimeter.</p>
+
+<h2 id="static">Static keys were the loot</h2>
+<p>Pipedream and Perplexity both point at static API keys. Perplexity said it had no current indication OAuth tokens were affected. I'd treat that as provisional until a root cause is published, but the distinction matters a lot, and it's not unique to this incident.</p>
+<p>A static key has no expiry, no audience and usually no binding to where it's used from. Whoever holds it can use it from anywhere, today, without anything else. A short-lived OAuth access token, issued with narrow scopes and refreshed by a system that can be shut off, loses value quickly once it's stolen. Static keys are what an attacker can spend right away.</p>
+<p>The pattern has been showing up all autumn. In November, Cloudflare described customer investigations where attackers repeatedly used static, non-expiring CI/CD tokens, in one case an account-level token with no IP restrictions or rate limiting. In early December, Perplexity published its account of an LLM-driven attacker that probed its platform for about two weeks. Perplexity's controls held, but the attacker's exposed server showed two other victims. At one, the way in was a live customer OAuth credential sitting in deleted git history. At the other, it was an exposed management API on a demo environment, which led to password stores, Kubernetes secrets and cloud instance credentials.</p>
+<p>The attacker's goal in that campaign is worth noting. It wanted cloud credentials that could call frontier models on Amazon Bedrock. AWS reported something similar from its honeypots: an intruder it assessed, with moderate confidence, to be an autonomous agent read a decoy MCP server's tool descriptions and used the credential tool within 348 milliseconds. Model access appears to have become something worth stealing for its own sake, and AI keys tend to sit right next to every other key an agent holds.</p>
+
+<h2 id="detected">A customer raised the alarm</h2>
+<p>One detail I keep coming back to: by Perplexity's account, it detected the misuse of keys stored on Pipedream and notified Pipedream. Pipedream hasn't said how it first learned of the attack. Perplexity saw keys stored for its users being misused, raised it, and disabled its Pipedream-powered connectors the next day.</p>
+<p>That's a useful model for everyone else. You can't see inside your connector vendor. You can see what your keys do at the service that issued them. Most major SaaS APIs and the major cloud providers give you some form of audit log for API calls. If you know what normal looks like for the key your agent uses, such as which endpoints, what volume, what source addresses and what hours, then a stolen copy of that key is noisy in a place you control.</p>
+<p>Plenty of teams have that baseline for human logins and not for agent credentials. Agent keys tend to get created once during setup and never looked at again.</p>
+
+<h2 id="change">What I'd change</h2>
+<p>None of this argues against connector platforms or gateways. Rebuilding forty integrations by hand is a worse risk for most teams. It argues for treating that layer as what it is: a shared vault that will someday be breached, whether it's your vendor's or your own.</p>
+<p><strong>Make the inventory.</strong> For every system that holds a usable credential on an agent's behalf (connector platforms, MCP gateways, model gateways, CI, agent runners), record what it holds, whether each credential is static or short-lived, what scopes it carries, and who owns rotation. Include the integrations individual teams set up on their own, because that's where the surprises are.</p>
+<p><strong>Set a static-key target.</strong> For anything that touches production or patient data, the goal I'd set is no static keys in third-party connector stores. Use OAuth with the narrowest scopes the service offers, token exchange where the service supports it, and workload identity for your own cloud. Where a service only offers static keys, keep that key in a store you control and give the connector platform something revocable in front of it.</p>
+<p><strong>Watch keys where they're spent.</strong> Pull the issuing service's audit logs for agent credentials into the same place you watch human logins. Alert on new source networks, new endpoints and volume jumps. This is cheap, and by Perplexity's account it's how Perplexity caught the problem in this incident.</p>
+<p><strong>Run the vendor-breach drill.</strong> Pick a connector vendor and ask: if it's fully compromised at 3 a.m., what can an attacker do by 3:15, and how long does it take us to rotate everything it held? If the honest answer is "we'd need a day to find all the keys," that's the work.</p>
+<p><strong>Re-enable deliberately.</strong> When a breached vendor comes back, audit workspace members and pending invitations before turning anything on. In Pipedream's case, membership was the attack. I'd also check the issuing services for anything the attacker could have left behind while holding a key: new keys, new OAuth apps, new users or service accounts.</p>
+
+<h2 id="health">The healthcare version</h2>
+<p>In healthcare, the connector that matters is the one that reaches the EHR, the scheduling system or the billing system. A business associate agreement tells you who's responsible after a breach. It doesn't make the credential safer during one.</p>
+<p>For anything that can read or write patient data, I'd want the credential scoped to the minimum the workflow needs, short-lived, and issued by a service we control. I'd also want a deterministic proxy in front of the clinical system that checks patient context and consent on every call. Then a breached connector vendor holds something that expires quickly and can only do what the proxy allows, which is a much smaller problem than holding a standing key to the chart.</p>
+
+<h2 id="close">The real perimeter</h2>
+<p>A lot of the agent security conversation is about the model: whether it can be tricked, whether it follows instructions, whether it refuses. In this incident the model wasn't the issue. Nothing reported so far involves a customer's agent being jailbroken. The trust that had collected in the plumbing was the issue, and one bug in invitation logic was enough to reach it.</p>
+<p>An agent is only as contained as the place its keys live. Find those places, shrink what they hold, and watch the keys where they're used.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://status.pipedream.com/" target="_blank" rel="noopener noreferrer">Pipedream status page (incident updates, December 4 to 8)</a></li>
+  <li><a href="https://status.perplexity.com/incidents/01M915PACNW98P5015NZ4NTQHE" target="_blank" rel="noopener noreferrer">Perplexity status page: Pipedream connector incident</a></li>
+  <li><a href="https://www.stepsecurity.io/blog/pipedream-security-incident" target="_blank" rel="noopener noreferrer">StepSecurity: Pipedream security incident timeline and guidance</a></li>
+  <li><a href="https://www.perplexity.ai/hub/blog/how-perplexity-defended-against-an-autonomous-ai-attacker" target="_blank" rel="noopener noreferrer">Perplexity: How Perplexity defended against an autonomous AI attacker</a></li>
+  <li><a href="https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence" target="_blank" rel="noopener noreferrer">Amazon: AWS MadPot findings on attacks against AI infrastructure</a></li>
+  <li><a href="https://blog.cloudflare.com/adapting-to-ai-penetration-testing-orchestrators/" target="_blank" rel="noopener noreferrer">Cloudflare: Adapting to AI penetration testing orchestrators</a></li>
+</ul>
+
+    </article>
+    <aside class="related-essays" aria-labelledby="related-title">
+      <h2 id="related-title">Related reading</h2>
+      <ul>
+        <li><a href="../../notes/agent-sdks-live-where-the-keys-are/">Agent SDKs Live Where the Keys Are <span aria-hidden="true">→</span></a><span>Frontier note</span></li>
+        <li><a href="../who-is-the-agent-acting-as/">Who Is the Agent Acting As? <span aria-hidden="true">→</span></a><span>Essay</span></li>
+      </ul>
+      <a class="back-link" href="../">Browse all notes →</a>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

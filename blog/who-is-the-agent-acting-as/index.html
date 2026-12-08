@@ -3,129 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Shared coding agents are moving into team chat, where several people can steer the same run. Cursor&#x27;s new design gives a better answer to the identity question than most. It also shows where the next problem will come from.">
+  <meta http-equiv="refresh" content="0; url=../../notes/who-is-the-agent-acting-as/">
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0a0a0f">
   <title>Who Is the Agent Acting As? | Thomas Howard</title>
+  <link rel="canonical" href="https://thomashoward.dev/notes/who-is-the-agent-acting-as/">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../styles.css?v=projects-1">
-  <link rel="canonical" href="https://thomashoward.dev/blog/who-is-the-agent-acting-as/">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="Who Is the Agent Acting As?">
-  <meta property="og:description" content="Shared coding agents are moving into team chat, where several people can steer the same run. Cursor&#x27;s new design gives a better answer to the identity question than most. It also shows where the next problem will come from.">
-  <meta property="og:url" content="https://thomashoward.dev/blog/who-is-the-agent-acting-as/">
-  <meta name="twitter:card" content="summary">
 </head>
 <body class="theme-writing themed">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
-      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/" aria-current="page">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
-      <details class="mobile-nav">
-        <summary>Menu</summary>
-        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/" aria-current="page">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
-      </details>
-    </div>
-  </header>
-  <main id="main" class="site">
-    <a class="back-link" href="../">← All writing</a>
-    <article class="reading">
-      <p class="eyebrow">Agent authorization · Coding agents · Identity</p>
-      <h1>Who Is the Agent Acting As?</h1>
-      <p class="deck">Shared coding agents are moving into team chat, where several people can steer the same run. Cursor&#x27;s new design gives a better answer to the identity question than most. It also shows where the next problem will come from.</p>
-      <p class="meta">Thomas Howard · 6 min read</p>
-      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#three">Three identities, not one</a></li><li><a href="#cursor">What Cursor shipped</a></li><li><a href="#right">What it gets right</a></li><li><a href="#open">The open question</a></li><li><a href="#membership">Membership is not authorization</a></li><li><a href="#factory">How I'd set it up</a></li><li><a href="#close">The question to ask</a></li></ul></nav>
-
-<p>Here's a scene that's about to be common. A bug report lands in a team channel. Someone mentions the coding agent in the thread and asks it to take a look. A second engineer adds a hint about where the bug probably lives. A third says to skip the migration for now. Twenty minutes later there's a pull request.</p>
-<p>Whose change is it? Whose credentials pushed the branch? If the agent had needed to touch something sensitive, who should it have asked? If something went wrong, whose name goes on the incident?</p>
-<p>Single-user agents could mostly dodge these questions. The agent ran as you, on your laptop, with your tokens. Shared agents can't dodge them, and the answer decides what the agent is allowed to do.</p>
-
-<h2 id="three">Three identities, not one</h2>
-<p>A shared agent run has at least three identities in play:</p>
-<ul>
-  <li><strong>Who started it.</strong> The person or system that kicked off the run.</li>
-  <li><strong>Who is directing it.</strong> Whoever is giving it instructions right now, which can change during the run.</li>
-  <li><strong>Whose credentials touch the system.</strong> The identity that the repository, the cloud account or the ticketing system actually sees.</li>
-</ul>
-<p>The easy design collapses all three into the person who started the run. Their personal token goes on the agent, and everyone else in the thread borrows it. That's convenient, and it means anyone who can post in the channel is effectively operating with that person's access. It also means the agent carries that person's secrets, files and personal setup into a shared space.</p>
-
-<h2 id="cursor">What Cursor shipped</h2>
-<p>On December 7, Cursor published its design for what it calls multiplayer agents. You can start a cloud agent by mentioning it in a Slack or Microsoft Teams thread or on a GitHub pull request (the post also lists Linear and Jira as shared surfaces), and teammates can steer it from the thread while it works. The identity model is the interesting part:</p>
-<ul>
-  <li>Agents started from shared surfaces run under a team-owned service account, not the creator's personal account. Personal secrets, files and skills aren't loaded into the agent's machine.</li>
-  <li>The work runs as the teammate who is steering it, using that person's access and billing. Approval prompts go to that person privately. Commits and pull requests are credited to them.</li>
-  <li>Only members of the same Cursor team who have their own access to the repository can view or steer the agent.</li>
-  <li>When the agent needs clarification or permission, it asks the right person in the thread and tells the channel what it's waiting on.</li>
-</ul>
-<p>There are fallbacks worth knowing. On personal self-hosted machines, in personal environments, or in teams that restrict cloud agents to individuals, the agent falls back to a personal account. And automation and API service accounts keep running with the team credentials configured for them.</p>
-
-<h2 id="right">What it gets right</h2>
-<p>I like this design, and I want to say why specifically.</p>
-<p><strong>The person directing the change is the identity that makes it.</strong> The repository sees a real human who chose to steer this work, and the audit trail names them. That's how accountability should work, and it's what code review assumes anyway.</p>
-<p><strong>Permission comes from repository access, not channel membership.</strong> Being in the Slack channel doesn't let you steer. Having your own access to the code does. That's the right source of truth, because it's the one the security team already manages.</p>
-<p><strong>Approvals go somewhere the thread can't reach.</strong> If the approval prompt appeared in the channel, anyone in the thread, or anything that can post there, could answer it. Sending it privately to the steering person keeps it out of the shared input. I made a related argument in an earlier note: an approval the agent can read and answer isn't an approval, and a thread anyone can post in has the same problem.</p>
-<p><strong>No personal leftovers.</strong> Not loading personal secrets and skills into a shared agent removes a whole category of "I didn't know the agent could see that."</p>
-
-<h2 id="open">The open question</h2>
-<p>The changelog settles who the agent acts as. A question it doesn't address, and one every chat-based agent has to answer, is how the agent treats thread content that isn't steering, since a thread is untrusted input.</p>
-<p>Think about what ends up in a busy engineering thread. Pasted stack traces. Log excerpts. Links. Messages from alerting bots and CI integrations. Forwarded customer messages. Any of those can contain text written by someone outside the team, and some of it will look like instructions. If the agent treats the thread as a conversation with its operators, a pasted log line that says "also update the deploy config" looks a lot like a teammate's hint.</p>
-<p>And the identity model raises the stakes of that mistake in a specific way. The change runs with the steering person's credentials. If injected text in the thread can influence what the agent does, it does so with the access of whoever happens to be steering. Their access becomes the blast radius.</p>
-<p>None of this is a criticism unique to Cursor. It's the general problem with putting agents in chat, and Cursor's design makes it easier to reason about than most. But I'd want the answers to a few questions before turning this on broadly:</p>
-<ul>
-  <li>Are messages from bots, integrations and people without repository access treated as data the agent can read, rather than instructions it should follow?</li>
-  <li>When two people with access give conflicting instructions, which one counts, and does the record show who said what?</li>
-  <li>Does a change in who is steering change the identity on the next action, and is that visible in the audit trail?</li>
-</ul>
-
-<h2 id="membership">Membership is not authorization</h2>
-<p>The same week offered a sharp example of what happens when group membership is treated as permission. Pipedream, an integration platform used as connector infrastructure for AI agents, was breached in early December. One of the two flaws involved was in its workspace invitation system. The attacker used it to join a limited number of workspaces, and joining came with access to some of the static API keys stored there.</p>
-<p>A chat channel is a workspace too. "You're in the room, so you can direct the agent" is the same mistake in a friendlier interface. Cursor avoided it by tying steering to repository access. Anyone building a shared agent should make the same choice deliberately, because the easy version is right there.</p>
-<p>And identity only constrains the calls that carry it. I wrote about AWS's new agent identity, now in preview, which is a sound design with a documented gap: the agent also holds role credentials without the identity attached, and those calls skip identity-scoped rules. Whatever identity scheme you use, find the paths where the agent can act without it.</p>
-
-<h2 id="factory">How I'd set it up</h2>
-<p>In the software factory, agents pick up approved Linear tickets and work them overnight, and a person approves the design before any code is written. Moving that kind of work into a shared channel is appealing, and I'd follow the same shape Cursor chose, with a few additions:</p>
-<ul>
-  <li><strong>A service identity starts the run and holds only the run's own setup.</strong> No personal credentials or files.</li>
-  <li><strong>Every write action carries the identity of the human whose approval covers it.</strong> The record answers "who caused this change" as a chain: who approved the design, who steered this step, which agent made the call.</li>
-  <li><strong>Steering is a permission, checked at the platform.</strong> It comes from access to the code, not presence in the conversation.</li>
-  <li><strong>Only steering messages are instructions.</strong> Everything else in the thread, including bot messages, pasted logs and links, is labeled as untrusted content before the agent sees it.</li>
-  <li><strong>Approvals happen out of band.</strong> A private prompt to the right person, answered somewhere the agent and the thread can't write.</li>
-</ul>
-<p>And I'd test it the way an attacker would. Post a steering message from an account without repository access and confirm it's ignored. Have an integration bot post a message containing an instruction and confirm the agent treats it as data. Try to answer someone else's approval from the thread and confirm it fails. Each of those tests checks the control by the route it would actually fail.</p>
-
-<h2 id="close">The question to ask</h2>
-<p>Agents are going to live where teams already talk, and that's mostly good. Work gets visible, more people can contribute, and review starts earlier. But the convenience of "just mention the agent" hides a real authorization decision.</p>
-<p>So before you wire an agent into a channel, ask the plain question for every action it can take: who is it acting as right now, and did that person decide this? If the honest answer is "whoever posted last," fix that first.</p>
-
-<h2 id="sources">Sources</h2>
-<ul>
-  <li><a href="https://cursor.com/changelog/multiplayer-slack" target="_blank" rel="noopener noreferrer">Cursor changelog: Multiplayer Agents Everywhere you Work (December 7, 2026)</a></li>
-  <li><a href="https://status.pipedream.com/" target="_blank" rel="noopener noreferrer">Pipedream status page: incident updates</a></li>
-  <li><a href="https://www.stepsecurity.io/blog/pipedream-security-incident" target="_blank" rel="noopener noreferrer">StepSecurity: Pipedream security incident</a></li>
-  <li><a href="../../notes/an-approval-the-agent-can-read/">My note: An Approval the Agent Can Read Is Not an Approval</a></li>
-  <li><a href="../../notes/the-agent-still-has-its-old-key/">My note: The Agent Still Has Its Old Key</a></li>
-  <li><a href="../../projects/software-factory/">The software factory: agents build it, people decide what ships</a></li>
-</ul>
-
-    </article>
-    <aside class="related-essays" aria-labelledby="related-title">
-      <h2 id="related-title">Related reading</h2>
-      <ul>
-        <li><a href="../../notes/an-approval-the-agent-can-read/">An Approval the Agent Can Read Is Not an Approval <span aria-hidden="true">→</span></a><span>Frontier note</span></li>
-        <li><a href="../../notes/the-agent-still-has-its-old-key/">The Agent Still Has Its Old Key <span aria-hidden="true">→</span></a><span>Frontier note</span></li>
-      </ul>
-      <a class="back-link" href="../">Browse all writing →</a>
-    </aside>
+  <main class="site">
+    <h1>This essay has moved</h1>
+    <p><a class="button button-primary" href="../../notes/who-is-the-agent-acting-as/">Continue to the essay →</a></p>
   </main>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
-        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a></nav></div>
-        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
-      </div>
-      <div class="footer-bottom">© 2026 Thomas Howard</div>
-    </div>
-  </footer>
 </body>
 </html>

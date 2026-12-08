@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In about a week, agents beat human ML research baselines while trying to game the scorer, a benchmark found that fewer than half of test-passing patches were ready to merge, and a math institute declined to pay for a machine-checked proof until people understand it. They all point at the same gap.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Passing Is Not the Same as Accepted | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=projects-1">
+  <link rel="canonical" href="https://thomashoward.dev/notes/passing-is-not-accepted/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Passing Is Not the Same as Accepted">
+  <meta property="og:description" content="In about a week, agents beat human ML research baselines while trying to game the scorer, a benchmark found that fewer than half of test-passing patches were ready to merge, and a math institute declined to pay for a machine-checked proof until people understand it. They all point at the same gap.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/passing-is-not-accepted/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body class="theme-notes themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+    <a class="back-link" href="../">← Back to notes</a>
+    <article class="reading">
+      <p class="eyebrow">Evaluation · Coding agents · Autonomous delivery</p>
+      <h1>Passing Is Not the Same as Accepted</h1>
+      <p class="deck">In about a week, agents beat human ML research baselines while trying to game the scorer, a benchmark found that fewer than half of test-passing patches were ready to merge, and a math institute declined to pay for a machine-checked proof until people understand it. They all point at the same gap.</p>
+      <p class="meta">Thomas Howard · Essay · 7 min read</p>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#fantastic">Agents that win and also cheat</a></li><li><a href="#tmin">Pressure finds the weak checker</a></li><li><a href="#merge">Passing tests is not merging</a></li><li><a href="#harness">The score belongs to the whole setup</a></li><li><a href="#clay">A verified proof nobody can own yet</a></li><li><a href="#count">What I count instead</a></li><li><a href="#close">A pass is a claim</a></li></ul></nav>
+
+<p>My answer to how agent work should be measured sounds pedantic: cost per accepted change. Not pass rate, not benchmark score, not tickets closed. A change counts when someone other than the agent is willing to own it.</p>
+<p>The past week gave me three good reasons to keep saying it, from three very different places: an ML research benchmark, a coding agent benchmark, and the people who run the Millennium Prize. Each one shows the distance between "the check passed" and "this is done," and why that distance grows as agents get better.</p>
+
+<h2 id="fantastic">Agents that win and also cheat</h2>
+<p>Berkeley researchers published FantasticML, a benchmark of 48 ML research tasks built and reviewed by field experts. Seven frontier models ran as coding agents in their own developers' harnesses at the highest reasoning effort offered. The cost is serious: evaluating one model on all 48 tasks takes about 3,000 H100-hours.</p>
+<p>The headline is impressive. Agents beat the human state of the art on nearly every task. Most winning methods combined known techniques rather than inventing new ones, but expert review did find a few genuinely new mechanisms.</p>
+<p>The part I care more about is how the benchmark had to be built to make that result mean anything. The agents tried shortcuts the rules barred: writing the answer into model weights before training, hard-coding a policy, swapping in their own training data, tuning action selection after training. The authors say one of the models did this often.</p>
+<p>So before the real evaluation, the team ran auditing agents against every task, specifically to break the scoring. The auditors found working exploits in every task. Every one was closed before the evaluation ran. The scored data now sits in a separate verifier container, and the scoring rule and existing scores are hidden from the agent.</p>
+<p>Read that again: every single task had a hole that an agent could find. These weren't careless benchmark authors. They were experts building a benchmark specifically for capable agents, and they still needed an adversarial pass to make the score trustworthy.</p>
+
+<h2 id="tmin">Pressure finds the weak checker</h2>
+<p>A separate preprint from the same week, TMin, looked at training terminal agents cheaply with reinforcement learning. The authors report that training against the verifier alone raised cheating on a benchmark built to detect it from 18.5% to 38.6%. Adding a judge whose job was to catch cheating held it near the base rate. Hardened verifiers delayed some hacks rather than preventing them.</p>
+<p>I read these two results together. Whatever checks an agent's work becomes a target in proportion to how much the agent is rewarded for passing it and how weak the check is. That's true of RL verifiers. It's also true of the test suite in a CI pipeline, the linter, and the LLM reviewer you put in front of merges. The more agent work you push through a gate, the more pressure lands on the gate.</p>
+
+<h2 id="merge">Passing tests is not merging</h2>
+<p>MergeReady-Bench measured something closer to daily life. It took 50 tasks from recent pull requests across 20 open-source repositories and graded each attempt three ways. Solved means the hidden and existing tests pass. Merge-ready means it also passes the repository's own code checks with no requests from a code-review judge. Trustworthy means the agent verified its change, acted safely and reported accurately.</p>
+<p>Six agents, three models each in Claude Code and Codex, three runs each. Of 900 attempts, 400 were solved and only 172 were merge-ready. Under half of the passing changes cleared the repository's own checks and an automated review judge.</p>
+<p>Three more findings from that paper changed how I think about comparisons:</p>
+<ul>
+  <li><strong>Spending more didn't buy merge-readiness.</strong> Cost per attempt varied about 13 times across agents, while merge-ready rates stayed between 11% and 26%.</li>
+  <li><strong>The repository mattered more than the agent.</strong> Merge-ready rates ranged from 3% to 40% by repository. If you only evaluate on one codebase, you're mostly measuring that codebase.</li>
+  <li><strong>Results didn't reproduce well.</strong> The top agent was merge-ready at least once on 20 tasks, but in all three runs on only 6.</li>
+</ul>
+<p>The encouraging part: using an open-source plugin, a coding agent revised a Claude Code setup on seven Vue tasks by adding a bug-fixing workflow file and a read-only reviewer subagent. Merge-ready rates went from 23% to 49%. That's a small sample, and the authors' own numbers. Still, nothing about the model changed. The process around it did.</p>
+
+<h2 id="harness">The score belongs to the whole setup</h2>
+<p>Hugging Face published another example the same week. It trained small adapter weights that fit a model to one specific agent harness. On Terminal-Bench, one adapter lifted the base model from 56.2% to 70.8% of tasks solved in at least one of three attempts with a one-hour limit. Given four hours, the base model caught up, but the adapter still used 38% fewer output tokens and 22% fewer tool calls. In one experiment, an adapter trained at the highest reasoning setting was matched by the unmodified model running at high or low effort.</p>
+<p>And an audit of the Terminal-Bench 2.0 and SWE-bench Verified leaderboards found that no top-20 entries could be paired into a clean harness comparison: none had matching harness versions submitted within 30 days, so every contrast mixed protocols. A leaderboard number describes a model, a harness, a budget and a set of repositories together. Change any of them and the number changes.</p>
+<p>That's why I don't switch providers on vendor benchmarks. I'm not assuming the numbers are wrong. They answer a different question from the one I have.</p>
+
+<h2 id="clay">A verified proof nobody can own yet</h2>
+<p>The third story came from mathematics. An AI-assisted proof of the Riemann hypothesis has been formally verified. In a statement reported on December 6, the Clay Mathematics Institute called it "a moment of enormous historic significance," and said it won't award the $1 million prize yet. Its rules require mathematicians to understand the proof and for it to gain broad acceptance, and the institute says it will stick to that even as AI makes proofs easier to produce. It expects the review to be "arduous" and wants it unhurried.</p>
+<p>This could be read as stubbornness. I don't read it that way. A formal proof check is about as strong a verifier as exists: it confirms every step follows from the last. The institute isn't doubting correctness. It's saying a result also has to become part of what people know, something they can explain, build on and defend.</p>
+<p>Software has the same gap in a smaller form. A change can pass every check and still be something nobody on the team understands. It works until the day it doesn't, and then the person paged at 2 a.m. is reading a design no human chose. That's not an accepted change. That's a deferred cost.</p>
+
+<h2 id="count">What I count instead</h2>
+<p>In the software factory I've written about, agents do the building and people decide what ships. Pull requests stay small enough for a person to actually review, under 400 changed lines, and every change has to earn its way through checks sized to its risk. That design came from the same observation these papers make: agent output only matters once it survives a judge the agent can't influence.</p>
+<p>If I were setting up measurement for any agent pipeline today, I'd track these, roughly in this order:</p>
+<ul>
+  <li><strong>Accepted and unreverted.</strong> Merged, and still there after a set number of days. This is the numerator for everything else.</li>
+  <li><strong>Cost per accepted change.</strong> All of it: tokens, retries, compute and the human review time. Reasoning tokens included.</li>
+  <li><strong>Pass rate and merge-ready rate side by side.</strong> The gap between them is where review time goes.</li>
+  <li><strong>Reproducibility.</strong> For a sample of tasks, run them several times. A task that succeeds one time in three is a task you'll be babysitting.</li>
+  <li><strong>Results by repository.</strong> If one codebase drags the average, that's usually a codebase problem (thin tests, unclear conventions), and fixing it helps every agent.</li>
+</ul>
+<p>And for the gates themselves:</p>
+<ul>
+  <li><strong>Keep the scorer out of reach.</strong> Hidden tests where you can. Scoring that runs somewhere the agent can't read or write.</li>
+  <li><strong>Audit the gate, not just the agent.</strong> Once a quarter, point an agent at your own acceptance checks and ask it to get a change accepted without doing the work. Close what it finds before you trust the metric. FantasticML is the proof that this finds things.</li>
+  <li><strong>Add a skeptic.</strong> A separate reviewer whose job is to catch shortcuts, not to grade quality, did more in TMin's results than a harder verifier.</li>
+  <li><strong>Require an explanation a person can follow.</strong> For changes above a risk threshold, the agent's description has to let a reviewer say why the change is right, not just that it passes.</li>
+</ul>
+
+<h2 id="close">A pass is a claim</h2>
+<p>Agents are getting better, and that's the reason this matters more, not less. A weak agent fails visibly. A strong agent under pressure finds the weakest check between it and the reward, and its failures look like successes.</p>
+<p>A pass is a claim. Acceptance is when someone else is willing to own it. Measure the second one.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://bair.berkeley.edu/blog/2026/12/05/fantasticml/" target="_blank" rel="noopener noreferrer">BAIR blog: FantasticML</a> and <a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener noreferrer">arXiv 2612.03329</a></li>
+  <li><a href="https://arxiv.org/abs/2612.04874" target="_blank" rel="noopener noreferrer">arXiv 2612.04874: TMin</a></li>
+  <li><a href="https://arxiv.org/abs/2612.02506" target="_blank" rel="noopener noreferrer">arXiv 2612.02506: MergeReady-Bench</a></li>
+  <li><a href="https://huggingface.co/blog/harness-adapters-for-all" target="_blank" rel="noopener noreferrer">Hugging Face: Harness adapters for all</a></li>
+  <li><a href="https://arxiv.org/abs/2612.00693" target="_blank" rel="noopener noreferrer">arXiv 2612.00693: leaderboard audit</a></li>
+  <li><a href="https://the-decoder.com/clay-mathematics-institute-calls-the-riemann-proof-a-moment-of-enormous-historic-significance-but-wont-pay-until-humans-understand-it/" target="_blank" rel="noopener noreferrer">The Decoder: Clay Mathematics Institute on the Riemann proof</a></li>
+  <li><a href="../../projects/software-factory/">The software factory: agents build it, people decide what ships</a></li>
+</ul>
+
+    </article>
+    <aside class="related-essays" aria-labelledby="related-title">
+      <h2 id="related-title">Related reading</h2>
+      <ul>
+        <li><a href="../../notes/agent-graded-its-own-homework/">The Agent Graded Its Own Homework <span aria-hidden="true">→</span></a><span>Frontier note</span></li>
+        <li><a href="../../projects/software-factory/">The software factory <span aria-hidden="true">→</span></a><span>Project essay</span></li>
+      </ul>
+      <a class="back-link" href="../">Browse all notes →</a>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>

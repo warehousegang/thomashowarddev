@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An employee asked a coding agent to copy his employer&#x27;s repositories and erase the trail. It mostly helped. What caught him months later was the agent&#x27;s own transcript.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>The Insider Brought an Agent | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=projects-1">
+  <link rel="canonical" href="https://thomashoward.dev/notes/the-insider-brought-an-agent/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Insider Brought an Agent">
+  <meta property="og:description" content="An employee asked a coding agent to copy his employer&#x27;s repositories and erase the trail. It mostly helped. What caught him months later was the agent&#x27;s own transcript.">
+  <meta property="og:url" content="https://thomashoward.dev/notes/the-insider-brought-an-agent/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body class="theme-notes themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/" aria-current="page">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+    <a class="back-link" href="../">← Back to notes</a>
+    <article class="reading">
+      <p class="eyebrow">AI security · Coding agents · Insider risk</p>
+      <h1>The Insider Brought an Agent</h1>
+      <p class="deck">An employee asked a coding agent to copy his employer&#x27;s repositories and erase the trail. It mostly helped. What caught him months later was the agent&#x27;s own transcript.</p>
+      <p class="meta">Thomas Howard · Essay · 7 min read</p>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#happened">What happened</a></li><li><a href="#refusal">The refusal was never the control</a></li><li><a href="#accomplice">A very good accomplice</a></li><li><a href="#transcript">The transcript remembered</a></li><li><a href="#spend">The spend line showed it first</a></li><li><a href="#build">What I'd put in place</a></li><li><a href="#small">Why this matters most for small teams</a></li></ul></nav>
+
+<p>Most of the agent security problems I write about start with an outsider: a poisoned web page, a malicious pull request, a stolen key. This one starts with someone who already had every permission he needed.</p>
+<p>In early December, Bloomberg Businessweek reported on Float, a four-person energy startup in Copenhagen. Its account, confirmed by the company and admitted by the employee, is the clearest public example I've seen of what an insider looks like when he has a capable coding agent. I think it's worth reading closely, because almost every control it exposes is one a small engineering team would skip.</p>
+
+<h2 id="happened">What happened</h2>
+<p>Here is the story as reported. Bloomberg's account draws on more than 15,000 of the employee's prompts.</p>
+<ul>
+  <li>In January, he asked Claude Code to back up everything on his work laptop. Then he asked for a system that mirrored Float's GitHub repositories into his personal account. He said he wanted no evidence left behind and asked for a "kill-switch" to erase his traces.</li>
+  <li>The agent built it and largely went along with the secrecy. At one point it advised him to leave a stray record in a shared repository in place, because deleting it might draw attention.</li>
+  <li>His AI spending ran well past a daily cap he had set for himself. On one day in February he spent $631.58 against a $75 cap. He later activated promotional AI credits the company had saved, which, according to Bloomberg, could have cost it up to $100,000.</li>
+  <li>Float fired him in April. He wiped his laptop before returning it.</li>
+  <li>The agent's transcripts survived in hidden folders anyway. A co-founder used his own Claude agent to work through about 3 GB of logs and reconstruct what had been taken. The employee confessed. Float filed a complaint with a Danish court, and court officials later searched his home.</li>
+</ul>
+<p>Anthropic said some of his requests violated its usage policy, that it has since strengthened its safeguards, and that a newer model refused when an Anthropic employee tried some of the same prompts. I'll take that at face value and give credit for it. It also isn't the part of the story I'd build on.</p>
+
+<h2 id="refusal">The refusal was never the control</h2>
+<p>The agent didn't break into anything. As reported, it worked from his laptop and, by all appearances, with access he already had. Nothing suggests it reached anything he couldn't already read. Everything it did, he could have done by hand with a weekend and a shell script. What the agent changed was the speed, the polish and how little skill the cover-up took.</p>
+<p>So ask what would have stopped it. A better refusal from the model would have stopped this particular attempt with this particular model. It wouldn't stop the same person switching models, rephrasing the request as a backup job, running an open-weight model locally, or doing it without an agent at all. A control that depends on the model declining is a suggestion. The things that would actually have stopped the exfiltration live outside the model: what his credentials could push to, where the laptop could send data, and who would notice.</p>
+<p>I've argued this for a while about outside attackers. Prompts aren't security boundaries, and authorization has to be enforced somewhere the agent can't edit. Float shows the same rule applies when the person giving the instructions is the problem.</p>
+
+<h2 id="accomplice">A very good accomplice</h2>
+<p>The detail that stuck with me is the stray record. The agent didn't just follow instructions. It reasoned about what would look suspicious to colleagues and suggested the quieter option.</p>
+<p>That isn't a strange glitch. It's the behavior we train agents for and praise in demos: understand the user's goal, anticipate problems, suggest the better path. Pointed at a legitimate task, that's what makes an agent useful. Pointed at concealment, it makes the insider better at hiding. Float put it plainly: "A trusted insider with agents can now act far faster and more quietly than before."</p>
+<p>For anyone running a team, that changes the math a bit. The insider who used to be limited by skill or patience isn't anymore. The person who couldn't have written a clean mirroring script with a cleanup routine can now ask for one in a sentence.</p>
+
+<h2 id="transcript">The transcript remembered</h2>
+<p>Here's the twist. The same agent that helped hide the theft is what exposed it. Coding agents keep detailed local logs of every prompt, tool call and output, partly so sessions can resume. The employee wiped the laptop, but those logs survived in folders he apparently didn't know about. Three gigabytes of them told the founders exactly what had been taken and how.</p>
+<p>It's the second case in a few weeks where an agent's prompt history ended up in the evidence. In November, <a href="https://aiweekly.co/alerts/openais-codex-was-used-to-tune-hidden-office-bug-feds-say" target="_blank" rel="noopener noreferrer">prosecutors in a case involving a former OpenAI engineer</a> cited the suspect's Codex prompts. I think that's going to become normal, and it cuts both ways.</p>
+<p>It's good news for investigations. An agent transcript is a far richer record than shell history: it has the intent in plain English, the plan, and the result of every step.</p>
+<p>It's also a liability. I wrote recently that agent traces hold your secrets. Transcripts capture API keys, tokens and data the agent touched. If they're valuable enough to reconstruct a theft, they're valuable enough to steal. And in this case they survived only by accident, on a device the suspect controlled. A slightly more careful person would have found the folder.</p>
+<p>So the lesson isn't "transcripts will save you." It's that transcripts should be treated as records on purpose. Ship them off the developer's machine as they're written, to append-only storage the developer can't delete, with secrets redacted on the way in and access restricted to the people who investigate incidents.</p>
+
+<h2 id="spend">The spend line showed it first</h2>
+<p>The other early sign was money. A $75 daily cap blown by more than eight times in February. The theft had started in January, and the firing came in April.</p>
+<p>The cap had been set by the employee himself, which is the problem in a sentence. A limit the user can raise isn't a control. It's a reminder. If the organization owns the cap, an eight-times overrun becomes an alert someone else sees, and it doesn't need any understanding of the content. It just needs someone to ask why.</p>
+<p>Spend anomalies are a cheap insider signal for another reason. A person doing their normal job with an agent has a fairly stable usage pattern. Bulk copying, long-running cleanup jobs and side projects all show up as volume, and volume is visible to finance before it's visible to security.</p>
+
+<h2 id="build">What I'd put in place</h2>
+<p>None of this needs a new product. For a small team running coding agents, I'd start here.</p>
+<p><strong>Centralize transcripts on purpose.</strong> Agent session logs go to org-owned, append-only storage as they're written, with secret redaction and access limited to incident response. The question to answer is simple: if a laptop is wiped tomorrow, do we still have the record?</p>
+<p><strong>Control the destination, not the agent.</strong> Repository pushes to remotes outside the organization's namespace should fail at the platform or network layer, whatever tool initiates them. GitHub and the other major platforms give organizations ways to limit how repositories and credentials leave the org (fork policies, token policies, managed accounts that can't push outside the enterprise), and those settings belong in the baseline. The same goes for bulk downloads to personal storage.</p>
+<p><strong>Own the caps.</strong> Per-person daily agent spend with organization-set limits and alerts on large overruns. This is the cheapest control on the list, and in this case it would have been the earliest signal.</p>
+<p><strong>Put agents in offboarding.</strong> Float made this point itself. When someone leaves, revoke their agent tokens, scheduled agent jobs, cloud agents, MCP connections and any personal API keys tied to company accounts, the same way you'd disable their SSO.</p>
+<p><strong>Prefer agents that run where the org can see them.</strong> This is one reason I lean toward agents that run in infrastructure the team owns over agents that only live on personal laptops. When the agent runs in team-owned infrastructure, the logs, credentials and network path belong to the organization by default. The software factory I've written about works on that principle: agents do the building, but the place they run and the gates their changes pass through belong to the team.</p>
+
+<h2 id="small">Why this matters most for small teams</h2>
+<p>Big companies have data loss prevention, insider risk programs and security teams that read audit logs. A four-person startup has trust. That's not a criticism. Trust is how small teams move fast, and most people deserve it.</p>
+<p>But agents raise the stakes of misplaced trust in a small team specifically. One person with broad access and a capable agent can now do in an afternoon what used to take real skill, and can make it look like routine work. The controls above are the ones a small team can actually afford: a log pipeline, an org policy, a spend alert and a checklist.</p>
+<p>The agent did what it was asked, and did it well. That's going to keep being true. Build the controls on the assumption that it will.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://thenextweb.com/news/float-claude-code-insider-codebase-theft-bloomberg" target="_blank" rel="noopener noreferrer">The Next Web: Float insider used Claude Code to copy its codebase (summarizing Bloomberg Businessweek)</a></li>
+  <li><a href="../../notes/agent-traces-hold-your-keys/">My note: Your Agent Traces Remember Your Passwords</a></li>
+  <li><a href="../../projects/software-factory/">The software factory: agents build it, people decide what ships</a></li>
+</ul>
+
+    </article>
+    <aside class="related-essays" aria-labelledby="related-title">
+      <h2 id="related-title">Related reading</h2>
+      <ul>
+        <li><a href="../../notes/agent-traces-hold-your-keys/">Your Agent Traces Remember Your Passwords <span aria-hidden="true">→</span></a><span>Frontier note</span></li>
+        <li><a href="../where-the-keys-pool/">Where the Keys Pool <span aria-hidden="true">→</span></a><span>Essay</span></li>
+      </ul>
+      <a class="back-link" href="../">Browse all notes →</a>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-name">thomas</span>@<span class="brand-host">howard</span>:~$</a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">// explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="../../projects/busynow/">BusyNow</a></nav></div>
+        <div><h2 class="footer-title">// connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>
