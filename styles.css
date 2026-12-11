@@ -72,18 +72,6 @@ svg { vertical-align: middle; }
 .button-secondary:hover { background: var(--accent-bg); }
 .arrow { font-size: 1.2em; }
 
-/* BusyNow uses the supplied, unaltered PNG on a light logo panel. */
-.busynow-feature { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 36px; margin-top: 48px; padding: 28px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
-.busynow-logo { display: block; width: min(100%, 480px); overflow: hidden; border-radius: 8px; background: #f7fafc; }
-.busynow-logo img { display: block; width: 100%; height: auto; }
-.busynow-feature h2 { margin: 0 0 16px; font-size: clamp(1.2rem, 2.4vw, 1.5rem); }
-.busynow-feature p { color: var(--muted); }
-.busynow-feature .card-link { margin-top: 0; }
-.reading .busynow-logo, .busynow-project .busynow-logo { margin-bottom: 24px; }
-.busynow-project { grid-column: 1 / -1; }
-@media (max-width: 720px) {
-  .busynow-feature { grid-template-columns: 1fr; gap: 24px; padding: 22px; }
-}
 
 /* Work and writing. */
 .home-section { padding-top: 92px; }
@@ -807,24 +795,12 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
     linear-gradient(rgba(159, 220, 198, .035) 1px, transparent 1px) 0 0 / 28px 28px,
     linear-gradient(90deg, rgba(159, 220, 198, .035) 1px, transparent 1px) 0 0 / 28px 28px,
     linear-gradient(170deg, #0a3a34 0%, #06302b 50%, #041f1c 100%); }
-.theme-busynow main.site {
-  color-scheme: light;
-  --bg: #eef3fa; --code-bg: #0f1b2d; --text: #0f1b2d; --muted: #3d4a5e; --subtle: #6b7689; --rule: #d6dfeb; --surface: #ffffff; --surface-raised: #eef3fa;
-  --accent: #0a4fd0; --accent-soft: #0a6cff; --accent-bg: #e6f0ff; --link: #0a6cff;
-  border: 1px solid rgba(10, 108, 255, .2); box-shadow: 0 0 60px rgba(10, 108, 255, .14);
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(60, 207, 255, .14), transparent 40%),
-    linear-gradient(rgba(10, 108, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgba(10, 108, 255, .04) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(170deg, #ffffff 0%, #f4f7fc 100%); }
-.theme-busynow .reading h1 { color: #0f1b2d; }
-.theme-busynow .busynow-logo { background: none; border: 0; padding: 0; }
-.theme-busynow .reading :not(pre) > code { background: #e6edf7; color: #0f1b2d; padding: 1px 5px; border-radius: 4px; }
 .theme-factory .reading :not(pre) > code, .theme-sally .reading :not(pre) > code, .theme-ri .reading :not(pre) > code { background: var(--surface-raised); color: var(--text); padding: 1px 5px; border-radius: 4px; }
 .theme-ri .reading h2, .theme-factory .reading h2, .theme-sally .reading h2 { color: var(--accent-soft); }
 
 /* Projects index cards: each card carries its project's colors */
-.sheet .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.sheet .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1100px) { .sheet .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sheet .project-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .sheet .project-card { --pc: #fff; --pc-bg: rgba(0, 0, 0, .3); position: relative; display: flex; flex-direction: column; padding: 24px 24px 20px; border: 1px solid rgba(255, 255, 255, .1); border-top: 3px solid var(--pc); border-radius: 4px 4px 12px 12px; background: var(--pc-bg); color: var(--pc-ink, #f4ecff); transition: transform .18s ease, box-shadow .18s ease; }
 .sheet .project-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(0, 0, 0, .4), 0 0 24px color-mix(in srgb, var(--pc) 25%, transparent); }
 .sheet .project-card:focus-within { outline: 2px solid var(--pc); outline-offset: 3px; }
@@ -842,9 +818,6 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .sheet .pc-factory { --pc: #ffb547; --pc-ink: #fff3dc; --pc-bg: linear-gradient(160deg, #1d150b, #110d08); }
 .sheet .pc-sally { --pc: #ff9e80; --pc-ink: #fff0ec; --pc-bg: linear-gradient(160deg, #2e1236, #1a0a1d); }
 .sheet .pc-ri { --pc: #c6f26a; --pc-ink: #eaf6f2; --pc-bg: linear-gradient(160deg, #0a3a34, #052521); }
-.sheet .pc-busynow { --pc: #0a6cff; --pc-ink: #0f1b2d; --pc-bg: linear-gradient(160deg, #ffffff, #eef3fa); }
-.sheet .pc-busynow:hover { box-shadow: 0 16px 34px rgba(0, 0, 0, .4), 0 0 24px rgba(10, 108, 255, .3); }
-.sheet .pc-busynow .pc-logo { display: block; width: 190px; height: auto; margin: -4px 0 0 -8px; }
 .sheet .project-approach { margin-top: 40px; padding-top: 28px; border-top: 1px dashed var(--rule); max-width: 760px; }
 .sheet .project-approach h2 { margin: 0 0 14px; font-family: var(--mono); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-soft); }
 .sheet .project-approach p { color: var(--muted); line-height: 1.7; }
