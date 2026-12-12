@@ -943,7 +943,7 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .swarm-links { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 18px; }
 @media (max-width: 640px) { .swarm-guards { grid-template-columns: 1fr; } }
 .sheet .pc-swarm { --pc: #3d8bff; --pc-ink: #eef4ff; --pc-bg: linear-gradient(160deg, #0a1838, #040a1a); }
-.sheet .project-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 861px) { .sheet .project-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .reading .sheet-head h1.sh-wordmark { font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: .95; letter-spacing: -.06em; margin: 0 0 18px; }
 .reading .sheet-head .sh-light { font-weight: 300; }
 .reading .sheet-head .sh-bold { font-weight: 800; }
@@ -1010,3 +1010,23 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
   .ft-proof li { grid-template-columns: 1fr; gap: 4px; }
   .ft-panes { min-height: 180px; }
 }
+
+/* Projects page: Ask the 10-Ks card, full width, ink on white with highlighter yellow */
+.sheet .pc-tenk { --pc: #111318; --pc-ink: #111318; --pc-bg: linear-gradient(160deg, #ffffff, #f4f5f8); grid-column: 1 / -1; border-top-color: #ffe94d; box-shadow: 0 0 0 1px rgba(255, 233, 77, .45), 0 0 50px rgba(255, 233, 77, .12); }
+.sheet .pc-tenk:hover { box-shadow: 0 16px 34px rgba(0, 0, 0, .4), 0 0 40px rgba(255, 233, 77, .3); }
+.sheet .pc-tenk h2 { font-size: 1.9rem; }
+.sheet .pc-tenk h2 a { background: linear-gradient(transparent 62%, #ffe94d 62%, #ffe94d 92%, transparent 92%); }
+.sheet .pc-tenk p { max-width: 70ch; }
+.pc-badge { display: inline-block; padding: 2px 8px; margin-right: 6px; border-radius: 999px; background: #111318; color: #ffe94d; }
+.sheet .pc-tenk .pc-stats dt { color: #111318; }
+.pc-tech { font-family: var(--mono); font-size: .72rem !important; color: #6b7080 !important; }
+.pc-links { display: inline-flex; flex-wrap: wrap; gap: 6px 18px; position: relative; z-index: 1; }
+.pc-links a { color: #111318; text-decoration: none; border-bottom: 2px solid #ffe94d; }
+.pc-links a:hover { background: #ffe94d; }
+.sheet .pc-tenk .pc-foot span:last-child { color: #111318; background: #ffe94d; padding: 2px 8px; border-radius: 4px; }
+@media (max-width: 640px) {
+  .sheet .pc-tenk .pc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+  .sheet .pc-tenk .pc-foot { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .sheet .pc-tenk h2 { font-size: 1.6rem; }
+}
+.sheet .pc-tenk .pc-stats dt { white-space: nowrap; }
