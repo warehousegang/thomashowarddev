@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a0a0f">
   <title>Thomas Howard | Applied AI &amp; Agentic Solutions Architecture</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=chrome-1">
+  <link rel="stylesheet" href="./styles.css?v=swarm-2">
   <style>
     html[data-terminal-state="pending"] [data-typewriter] { visibility: hidden; }
   </style>
@@ -23,6 +23,7 @@
     }
   </script>
   <script src="./terminal.js?v=terminal-2" defer></script>
+  <script src="./swarm.js?v=swarm-3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -52,6 +53,7 @@
           <nav class="hero-ls" aria-label="On this page">
             <p class="command"><span class="prompt" aria-hidden="true">$</span>ls ~/work</p>
             <ul>
+              <li><a href="#swarm"><span>agent-swarm/</span><i>open source</i></a></li>
               <li><a href="#factory"><span>software-factory/</span><i>how we build</i></a></li>
               <li><a href="#sally"><span>sally/</span><i>voice agent</i></a></li>
               <li><a href="#ri"><span>referral-intelligence/</span><i>ranking</i></a></li>
@@ -60,6 +62,29 @@
               <li><a href="#contact"><span>contact</span><i>say hello</i></a></li>
             </ul>
           </nav>
+        </div>
+      </div>
+    </section>
+    <section id="swarm" class="swarm-feature" aria-labelledby="swarm-title">
+      <div class="sw-copy">
+        <p class="sw-crumb">thomashoward.dev / agent swarm</p>
+        <p class="sw-eyebrow">Open source · Live since December 2026</p>
+        <h2 id="swarm-title" class="sw-wordmark"><span class="sw-light">agent</span> <span class="sw-end"><span class="sw-bold">swarm</span><span class="sw-dot" aria-hidden="true"></span></span></h2>
+        <p class="sw-tag">An AI agent swarm that builds software overnight.</p>
+        <p class="sw-text">A nightly swarm of Claude agents picks tickets from Linear, writes the code, opens pull requests and reviews them, with CI and an AI reviewer gating every merge. It is building its own public dashboard, and every run, PR and cost is visible.</p>
+        <div class="sw-buttons">
+          <a class="plaque-button sw-button" href="https://factory-dashboard-smoky-eight.vercel.app" target="_blank" rel="noopener noreferrer">See the live dashboard <span aria-hidden="true">↗</span></a>
+          <a class="sw-link" href="https://github.com/warehousegang/factory-dashboard" target="_blank" rel="noopener noreferrer">View the code <span aria-hidden="true">↗</span></a>
+        </div>
+        <a class="sw-more" href="projects/agent-swarm/">How it works →</a>
+      </div>
+      <div class="sw-visual" aria-hidden="true">
+        <div class="sw-panel">
+          <p class="sw-head"><span class="sw-live"></span>Nightly run · <span data-swarm-status>agents building</span></p>
+          <canvas class="sw-canvas" data-swarm></canvas>
+          <ol class="sw-steps">
+            <li data-swarm-step>pick</li><li data-swarm-step>build</li><li data-swarm-step>review</li><li data-swarm-step>merge</li>
+          </ol>
         </div>
       </div>
     </section>

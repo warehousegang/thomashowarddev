@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Agent Swarm: a nightly swarm of Claude agents that picks tickets from Linear, writes the code, opens pull requests and reviews them, with CI and an AI reviewer gating every merge.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Agent Swarm | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=swarm-2">
+</head>
+<body class="theme-swarm themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-light">thomas</span><span class="brand-bold">howard</span><span class="brand-dot" aria-hidden="true"></span></a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/" aria-current="page">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/" aria-current="page">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+    <main id="main" class="site">
+
+    <a class="back-link" href="../">← All projects</a>
+    <article class="reading">
+      <header class="sheet-head">
+        <p class="sh-crumb">thomashoward.dev / projects / agent swarm</p>
+        <p class="sh-eyebrow">Open source · Live since December 2026</p>
+        <h1 class="sh-wordmark"><span class="sh-light">agent</span> <span class="sh-end"><span class="sh-bold">swarm</span><span class="sh-dot" aria-hidden="true"></span></span></h1>
+        <p class="sh-tag">An AI agent swarm that builds software overnight.</p>
+        <div class="swarm-links">
+          <a class="plaque-button sw-button" href="https://factory-dashboard-smoky-eight.vercel.app" target="_blank" rel="noopener noreferrer">See the live dashboard <span aria-hidden="true">↗</span></a>
+          <a class="sw-link" href="https://github.com/warehousegang/factory-dashboard" target="_blank" rel="noopener noreferrer">View the code <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+
+      <h2 id="what">What it is</h2>
+      <p>A nightly swarm of Claude agents picks tickets from Linear, writes the code, opens pull requests and reviews them, with CI and an AI reviewer gating every merge. It is building its own public dashboard, and every run, PR and cost is visible.</p>
+
+      <h2 id="how">How it works</h2>
+      <ol class="swarm-flow">
+        <li><div><strong>A Linear ticket with a task contract</strong><span>Each ticket says what to build and how to tell it’s done.</span></div></li>
+        <li><div><strong>The nightly pick script</strong><span>Chooses which tickets are ready to run tonight.</span></div></li>
+        <li><div><strong>Parallel Claude agents</strong><span>One runner per agent, each working its own ticket at the same time.</span></div></li>
+        <li><div><strong>A pull request, opened by a bot</strong><span>Agents never push to main. Every change arrives as a PR.</span></div></li>
+        <li><div><strong>CI and an AI reviewer</strong><span>Tests run, and a separate AI reviewer reads the change.</span></div></li>
+        <li class="is-branch"><div><strong>Auto-merge if green, a person if not</strong><span>Green PRs merge on their own. Anything that fails, or touches a protected area, goes to a human.</span></div></li>
+        <li><div><strong>Morning QA</strong><span>What landed overnight gets checked.</span></div></li>
+        <li><div><strong>New tickets</strong><span>What QA finds becomes the next night’s work.</span></div></li>
+      </ol>
+
+      <h2 id="guardrails">Guardrails</h2>
+      <ul class="swarm-guards">
+        <li><strong>Hard monthly spend cap</strong>The swarm stops when the month’s budget is used up.</li>
+        <li><strong>Off-limits areas</strong>Agents never touch workflows, secrets or main.</li>
+        <li><strong>Protected changes go to a human</strong>Every time, no exceptions.</li>
+        <li><strong>Reviewed before merge</strong>Every PR is reviewed before it merges.</li>
+      </ul>
+
+      <h2 id="status">Status</h2>
+      <p class="swarm-status">Live since December 2026. Results are published on the dashboard as the nightly runs build up.</p>
+      <div class="swarm-links">
+        <a class="plaque-button sw-button" href="https://factory-dashboard-smoky-eight.vercel.app" target="_blank" rel="noopener noreferrer">See the live dashboard <span aria-hidden="true">↗</span></a>
+        <a class="sw-link" href="https://github.com/warehousegang/factory-dashboard" target="_blank" rel="noopener noreferrer">View the code <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-light">thomas</span><span class="brand-bold">howard</span><span class="brand-dot" aria-hidden="true"></span></a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">Explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Writing</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">Connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>
