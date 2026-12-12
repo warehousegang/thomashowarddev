@@ -1,3 +1,10 @@
+/* JetBrains Mono, self-hosted (SIL Open Font License, assets/fonts/LICENSE-JetBrainsMono.txt) */
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url("assets/fonts/jetbrains-mono-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 800; font-display: swap; src: url("assets/fonts/jetbrains-mono-latin-800-normal.woff2") format("woff2"); }
+
 :root {
   color-scheme: dark;
   --bg: #0a0a0f;
@@ -13,7 +20,7 @@
   --link: #66c8ee;
   --code-bg: #11111b;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -824,3 +831,42 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .sheet .project-approach a { color: var(--link); }
 @media (prefers-reduced-motion: reduce) { .sheet .project-card, .sheet .project-card:hover { transition: none; transform: none; } }
 @media (max-width: 860px) { .sheet .project-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Header and footer: wordmark brand, neon accents ---------- */
+.site-header { background: rgba(9, 6, 16, .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, rgba(255, 79, 216, .5), rgba(169, 139, 255, .35), rgba(94, 242, 255, .5)) 1; }
+.brand { display: inline-flex; align-items: baseline; color: #f4ecff; font-family: var(--mono); font-size: 1.12rem; letter-spacing: -.06em; }
+.brand-light { font-weight: 300; opacity: .8; margin-right: .28em; }
+.brand-bold { font-weight: 800; background: linear-gradient(90deg, #ff4fd8, #a98bff 55%, #5ef2ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-dot { display: inline-block; width: .3em; height: .3em; margin-left: .12em; background: #5ef2ff; box-shadow: 0 0 10px rgba(94, 242, 255, .8); }
+.desktop-nav a, .mobile-nav a { font-family: var(--mono); font-size: .82rem; font-weight: 500; letter-spacing: -.01em; color: #b9aed2; }
+.desktop-nav a:hover, .mobile-nav a:hover { color: #f4ecff; }
+.desktop-nav a[aria-current="page"], .mobile-nav a[aria-current="page"], nav a[aria-current="page"] { color: #f4ecff; }
+.desktop-nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 #ff4fd8; padding-bottom: 4px; }
+.mobile-nav a[aria-current="page"] { background: rgba(255, 79, 216, .12); }
+.nav-github { border-left-color: rgba(169, 139, 255, .25); }
+.mobile-nav summary { font-family: var(--mono); }
+.site-footer { border-top: 1px solid transparent; border-image: linear-gradient(90deg, rgba(255, 79, 216, .35), rgba(169, 139, 255, .25), rgba(94, 242, 255, .35)) 1;
+  background: linear-gradient(rgba(169, 139, 255, .03) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(169, 139, 255, .03) 1px, transparent 1px) 0 0 / 28px 28px; }
+.footer-intro .brand { font-size: 1.3rem; }
+.footer-title { color: #5ef2ff; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; }
+.footer-links a { font-family: var(--mono); font-size: .82rem; color: #b9aed2; }
+.footer-links a:hover { color: #ff4fd8; }
+.footer-bottom { border-top-color: rgba(169, 139, 255, .15); }
+
+/* About page: neon sheet, same family as Projects */
+.theme-about main.site {
+  --bg: #0d0717; --code-bg: #0b0614; --text: #f4ecff; --muted: #cdbfe8; --subtle: #9886b8; --rule: #33234f; --surface: rgba(22, 12, 38, .85); --surface-raised: #1d1131;
+  --accent: #ff4fd8; --accent-soft: #5ef2ff; --accent-bg: #1d1131; --link: #5ef2ff; --sh-a: #ff4fd8; --sh-b: #a98bff; --sh-c: #5ef2ff;
+  border: 1px solid rgba(169, 139, 255, .25); box-shadow: 0 0 60px rgba(255, 79, 216, .1);
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(255, 79, 216, .16), transparent 40%),
+    radial-gradient(ellipse at 0% 100%, rgba(94, 242, 255, .1), transparent 50%),
+    linear-gradient(rgba(169, 139, 255, .045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(169, 139, 255, .045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(150deg, #170c27 0%, #10081d 55%, #0b0614 100%); }
+.theme-about .reading h2 { color: var(--accent-soft); }
+.theme-about .sheet-head { margin-bottom: 32px; padding-bottom: 28px; border-bottom: 1px dashed var(--rule); }
+.about-stats { display: flex; flex-wrap: wrap; gap: 28px; margin: 24px 0 0; }
+.about-stats div { margin: 0; }
+.about-stats dt { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.about-stats dd { margin: 4px 0 0; font-size: .76rem; color: var(--subtle); }
