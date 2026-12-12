@@ -1030,3 +1030,38 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
   .sheet .pc-tenk h2 { font-size: 1.6rem; }
 }
 .sheet .pc-tenk .pc-stats dt { white-space: nowrap; }
+
+/* Ask the 10-Ks write-up: ink on white with highlighter yellow, ~720px reading column */
+.theme-tenk main.site {
+  color-scheme: light;
+  --bg: #f4f5f8; --code-bg: #111318; --text: #111318; --muted: #3a3f4b; --subtle: #6b7080; --rule: #e4e6ec; --surface: #ffffff; --surface-raised: #f4f5f8;
+  --accent: #111318; --accent-soft: #111318; --accent-bg: #fff8c4; --link: #111318;
+  width: min(820px, calc(100% - 32px));
+  border: 0; box-shadow: 0 0 0 1px rgba(255, 233, 77, .55), 0 30px 80px rgba(0, 0, 0, .5), 0 0 90px rgba(255, 233, 77, .12);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255, 233, 77, .28), transparent 38%),
+    linear-gradient(rgba(17, 19, 24, .04) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(17, 19, 24, .03) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(170deg, #ffffff 0%, #f6f7f9 100%); }
+.post-10k { max-width: 720px; margin: 0 auto; }
+.theme-tenk .reading .eyebrow { color: #6b7080; }
+.theme-tenk .reading h1 { color: #111318; font-family: var(--mono); font-weight: 800; letter-spacing: -.045em; line-height: 1.08; }
+.theme-tenk .reading h2 { color: #111318; font-family: var(--mono); font-weight: 800; letter-spacing: -.03em; }
+.theme-tenk .reading h2::after { content: ""; display: block; width: 56px; height: 6px; margin-top: 8px; background: #ffe94d; }
+.theme-tenk .reading .meta em { font-style: normal; color: #6b7080; font-family: var(--mono); font-size: .82rem; }
+.theme-tenk .reading p, .theme-tenk .reading li { color: #2c313b; }
+.theme-tenk .reading strong { color: #111318; }
+.theme-tenk .reading a { color: #111318; text-decoration: none; border-bottom: 2px solid #ffe94d; }
+.theme-tenk .reading a:hover { background: #ffe94d; }
+.theme-tenk main.site .back-link { color: #6b7080; border: 0; }
+.post-figure { margin: 28px 0; }
+.post-figure img { display: block; width: 100%; height: auto; border: 1px solid #e4e6ec; border-radius: 8px; background: #fff; }
+.post-figure figcaption { margin-top: 10px; font-size: .82rem; line-height: 1.5; color: #6b7080; }
+.post-table { overflow-x: auto; margin: 22px 0; }
+.post-table table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.post-table th, .post-table td { padding: 9px 12px; border-bottom: 1px solid #e4e6ec; text-align: left; color: #2c313b; }
+.post-table th { font-family: var(--mono); font-size: .74rem; letter-spacing: .04em; color: #111318; border-bottom: 2px solid #111318; }
+.post-table td:not(:first-child), .post-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .theme-tenk main.site { width: calc(100% - 20px); } }
+.ft-shot a { display: block; border: 0; }
+.ft-shot img { max-height: 620px; object-fit: cover; object-position: top; }
