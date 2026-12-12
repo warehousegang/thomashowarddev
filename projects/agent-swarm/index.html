@@ -46,7 +46,7 @@
         <li><div><strong>Parallel Claude agents</strong><span>One runner per agent, each working its own ticket at the same time.</span></div></li>
         <li><div><strong>A pull request, opened by a bot</strong><span>Agents never push to main. Every change arrives as a PR.</span></div></li>
         <li><div><strong>CI and an AI reviewer</strong><span>Tests run, and a separate AI reviewer reads the change.</span></div></li>
-        <li class="is-branch"><div><strong>Auto-merge if green, a person if not</strong><span>Green PRs merge on their own. Anything that fails, or touches a protected area, goes to a human.</span></div></li>
+        <li class="is-branch"><div><strong>Merge</strong><span>Pull requests that pass CI and the AI reviewer are merged; changes to protected paths always go to me. (Automatic merging for low-risk changes is being rolled out.)</span></div></li>
         <li><div><strong>Morning QA</strong><span>What landed overnight gets checked.</span></div></li>
         <li><div><strong>New tickets</strong><span>What QA finds becomes the next night’s work.</span></div></li>
       </ol>
