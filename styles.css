@@ -1065,3 +1065,4 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 @media (max-width: 640px) { .theme-tenk main.site { width: calc(100% - 20px); } }
 .ft-shot a { display: block; border: 0; }
 .ft-shot img { max-height: 620px; object-fit: cover; object-position: top; }
+.hero-ls a i { white-space: normal; text-align: right; min-width: 0; }
