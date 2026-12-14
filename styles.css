@@ -1023,10 +1023,11 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .pc-links { display: inline-flex; flex-wrap: wrap; gap: 6px 18px; position: relative; z-index: 1; }
 .pc-links a { color: #111318; text-decoration: none; border-bottom: 2px solid #ffe94d; }
 .pc-links a:hover { background: #ffe94d; }
-.sheet .pc-tenk .pc-foot span:last-child { color: #111318; background: #ffe94d; padding: 2px 8px; border-radius: 4px; }
+.sheet .pc-tenk .pc-foot span:last-child { color: #111318; background: #ffe94d; padding: 2px 8px; border-radius: 4px; align-self: center; line-height: 1.6; }
 @media (max-width: 640px) {
   .sheet .pc-tenk .pc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
   .sheet .pc-tenk .pc-foot { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .sheet .pc-tenk .pc-foot span:last-child { align-self: flex-start; }
   .sheet .pc-tenk h2 { font-size: 1.6rem; }
 }
 .sheet .pc-tenk .pc-stats dt { white-space: nowrap; }
