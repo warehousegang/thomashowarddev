@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How I added a natural-voice agent to Ask the 10-Ks with Retell: the server starts the call, the agent looks answers up through a signed function, every call runs behind hard limits, and an agent swarm wrote the code from tickets.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>How I Built the Voice Agent for Ask the 10-Ks | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=voice-3">
+</head>
+<body class="theme-writing themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-light">thomas</span><span class="brand-bold">howard</span><span class="brand-dot" aria-hidden="true"></span></a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/" aria-current="page">Blog</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/" aria-current="page">Blog</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="site">
+    <a class="back-link" href="../">← All posts</a>
+    <article class="reading">
+      <p class="eyebrow">Voice agents · Retell · Agentic systems</p>
+      <h1>How I Built the Voice Agent for Ask the 10-Ks</h1>
+      <p class="deck">You tap a mic, ask about a company’s annual report, and a natural voice answers from the filing itself. Here is how it works, what keeps it cheap and safe in public, and how an agent swarm wrote the code.</p>
+      <p class="meta">Thomas Howard · 5 min read</p>
+      <nav class="essay-nav" aria-label="In this essay"><p>In this essay</p><ul><li><a href="#what">What it does</a></li><li><a href="#call">How a call works</a></li><li><a href="#lookup">The lookup the agent calls</a></li><li><a href="#limits">Limits that hold in public</a></li><li><a href="#swarm">Built by the swarm</a></li><li><a href="#test">What the first test call found</a></li></ul></nav>
+
+<h2 id="what">What it does</h2>
+<p><a href="https://sec-10k-rag-production.up.railway.app/?mode=voice" target="_blank" rel="noopener noreferrer">Ask the 10-Ks</a> answers questions from 150 annual reports of 50 large US companies, with every claim linked to the sentence it came from. The voice mode puts a phone call on top of that. Tap the mic, ask “How many Cybertrucks did Tesla deliver in 2025?”, and you hear a short answer in a natural voice that you can interrupt mid-sentence. The answer and its sources show on screen while it talks.</p>
+<p>The voice runs on <a href="https://www.retellai.com/" target="_blank" rel="noopener noreferrer">Retell</a>. The answers come from the same retrieval pipeline as the typed demo. That split was the main design decision: Retell owns the conversation, and my code owns the facts.</p>
+
+<h2 id="call">How a call works</h2>
+<ol>
+  <li><strong>The visitor taps the mic.</strong> Nothing happens before that tap: no microphone, no call, no cost.</li>
+  <li><strong>The page asks my server for a call.</strong> The server checks the limits, then asks Retell to create a web call for the agent and gets back a short-lived access token. The Retell API key never leaves the server, and the page never sees the agent’s configuration.</li>
+  <li><strong>The browser joins the call</strong> with Retell’s web SDK, using that token.</li>
+  <li><strong>The agent greets the visitor and listens.</strong> Its prompt is short: for every question about a company, call the <code>ask_10k</code> function, then say its answer in natural words without adding numbers or facts that aren’t in it, in under three sentences.</li>
+  <li><strong>While the lookup runs,</strong> the agent says “Let me check the filings,” so the silence never feels like a dropped call.</li>
+  <li><strong>The call ends</strong> when the visitor hangs up, or after two minutes at most.</li>
+</ol>
+<p>Starting the call on the server instead of in the browser costs one extra request. It buys the most important property of a public demo: every call passes through code I control before it costs anything.</p>
+
+<h2 id="lookup">The lookup the agent calls</h2>
+<p><code>ask_10k</code> is a custom function in Retell that sends the visitor’s question to an endpoint on my server. That endpoint is where the grounding happens.</p>
+<ul>
+  <li><strong>Only Retell can call it.</strong> Each request carries a signature: an HMAC-SHA256 of the raw request body and a timestamp, keyed with the Retell API key. The server recomputes it, compares in constant time, and rejects anything older than five minutes. An unsigned request gets a 401, so nobody can use the endpoint as a free question-answering API.</li>
+  <li><strong>The answer comes from the real pipeline:</strong> hybrid search over the filings, a reranker, and an answer that cites its passages, under the same daily model budget as the typed demo. If the filings don’t cover the question, it says so instead of guessing.</li>
+  <li><strong>The answer is rewritten for the ear.</strong> Citation markers disappear, “$60.9B” becomes “60.9 billion dollars”, “Q3” becomes “the third quarter”, and anything past three sentences or 70 words is cut at a sentence boundary. Text written for reading sounds robotic when spoken; this step is a big part of why the answers sound natural.</li>
+  <li><strong>The full answer and its citations</strong> go back with the spoken version, so the page can show sources while the voice talks.</li>
+</ul>
+
+<h2 id="limits">Limits that hold in public</h2>
+<p>A voice demo on a public website is an open meter. These are the limits, all enforced on the server or in Retell, never in the page:</p>
+<ul>
+  <li>Three calls per visitor per day, and a cap on calls across all visitors.</li>
+  <li>Two minutes per call, set on the agent itself.</li>
+  <li>Eight questions per call.</li>
+  <li>The answering model’s daily budget, shared with the typed demo.</li>
+  <li>Prepaid Retell credit with auto-recharge off, so the worst case has a ceiling.</li>
+</ul>
+<p>At about ten cents a minute, a full two-minute demo call costs around twenty cents.</p>
+
+<h2 id="swarm">Built by the swarm</h2>
+<p>I didn’t write this code by hand. It was built by the same <a href="../../projects/agent-swarm/">agent swarm</a> that builds my other public projects. Claude wrote the tickets in Linear, each a short contract: the exact files an agent may touch, numbered acceptance items, the failure cases to test first, and what is forbidden. A nightly GitHub Actions job hands each ready ticket to its own agent, an AI reviewer checks every pull request against a written checklist, and a pull request merges on its own only if CI and the review pass and it touches no protected file.</p>
+<p>The Retell work was three tickets: the server endpoint that starts a call, the signed <code>ask_10k</code> endpoint, and the call experience on the page. Two passed review on the first try. On the third, the reviewer found three real bugs: a failed call didn’t fall back properly, the page got stuck after a call ended, and leaving the page mid-connect could leave a call running. The swarm’s auto-fix step sent those findings back to an agent, which wrote a failing test for each one, fixed them, and passed the second review.</p>
+<p>My part was the parts that should stay human: setting up the Retell agent and its prompt, putting the keys in the server’s environment, and approving one change the rules don’t let agents make on their own, which was adding Retell’s browser SDK as a new dependency.</p>
+
+<h2 id="test">What the first test call found</h2>
+<p>The tests passed, and my first real call still found two problems no test would have. The big mic button, the one everybody taps, didn’t start the Retell call; only a small button below it did. And once a call began, the example questions disappeared, leaving visitors with nothing to ask. Each became a ticket, the swarm built both fixes the same evening, and the next call worked the way it should.</p>
+<p>That is the loop I care about. Agents write the code, a reviewer and tests hold the line, and a person stays close enough to the product to notice what it feels like to use.</p>
+
+    </article>
+    <aside class="related-essays" aria-labelledby="related-title">
+      <h2 id="related-title">Related project essays</h2>
+      <ul>
+        <li><a href="../../projects/sec-10k-rag/">Ask the 10-Ks <span aria-hidden="true">→</span></a><span>What 150 annual reports taught me about RAG</span></li>
+        <li><a href="../../projects/agent-swarm/">Agent swarm <span aria-hidden="true">→</span></a><span>The swarm that built it</span></li>
+      </ul>
+      <a class="back-link" href="../">Browse the blog →</a>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-light">thomas</span><span class="brand-bold">howard</span><span class="brand-dot" aria-hidden="true"></span></a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">Explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Blog</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">Connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+</body>
+</html>
