@@ -1066,3 +1066,6 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .ft-shot a { display: block; border: 0; }
 .ft-shot img { max-height: 620px; object-fit: cover; object-position: top; }
 .hero-ls a i { white-space: normal; text-align: right; min-width: 0; }
+.ft-shot .ft-voice { display: flex; width: fit-content; align-items: center; gap: 10px; margin: 18px auto 0; }
+.ft-mic { position: relative; width: 10px; height: 15px; border: 2px solid currentColor; border-radius: 6px; }
+.ft-mic::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 2px; height: 5px; margin-left: -1px; background: currentColor; }
