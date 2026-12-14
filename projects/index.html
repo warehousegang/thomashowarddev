@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a0a0f">
   <title>AI Projects | Thomas Howard</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../styles.css?v=voice-1">
+  <link rel="stylesheet" href="../styles.css?v=voice-2">
 </head>
 <body class="theme-projects themed">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,12 +31,12 @@
       </header>
       <div class="project-grid">
         <article class="project-card pc-tenk" id="ask-the-10ks">
-          <p class="pc-kind"><span class="pc-badge">Featured</span> RAG over SEC filings</p>
+          <p class="pc-kind"><span class="pc-badge">Featured</span> RAG over SEC filings · now with voice</p>
           <h2><a href="https://sec-10k-rag-production.up.railway.app" target="_blank" rel="noopener noreferrer">ask the 10-Ks</a></h2>
           <p>Ask questions about 150 SEC annual reports. Every claim links to the exact sentence it came from, and the system says “I don’t know” when the filings don’t hold the answer.</p>
-          <dl class="pc-stats"><div><dt>0.55 → 0.75</dt><dd>recall@10, hybrid search + reranking</dd></div><div><dt>93%</dt><dd>correct on held-out questions</dd></div><div><dt>99–100%</dt><dd>of claims grounded in the source</dd></div><div><dt>32 / 32</dt><dd>unanswerable questions declined</dd></div></dl>
+          <dl class="pc-stats"><div><dt>0.55 → 0.75</dt><dd>recall@10, hybrid search + reranking</dd></div><div><dt>93%</dt><dd>correct on held-out questions</dd></div><div><dt>99–100%</dt><dd>of claims grounded in the source</dd></div><div><dt>32 / 32</dt><dd>unanswerable questions declined</dd></div><div><dt>Voice</dt><dd>ask out loud, hear a cited answer</dd></div></dl>
           <p class="pc-tech">Python · FastAPI · Postgres + pgvector · BM25 + dense hybrid search · cross-encoder reranker · Claude · React</p>
-          <p class="pc-foot"><span class="pc-links"><a href="https://github.com/warehousegang/sec-10k-rag" target="_blank" rel="noopener noreferrer">Code &amp; evaluation ↗</a><a href="sec-10k-rag/">How I built it →</a></span><span>Try the live demo ↗</span></p>
+          <p class="pc-foot"><span class="pc-links"><a href="https://github.com/warehousegang/sec-10k-rag" target="_blank" rel="noopener noreferrer">Code &amp; evaluation ↗</a><a href="https://sec-10k-rag-production.up.railway.app/?mode=voice" target="_blank" rel="noopener noreferrer">Talk to it ↗</a><a href="sec-10k-rag/">How I built it →</a></span><span>Try the live demo ↗</span></p>
         </article>
         <article class="project-card pc-swarm" id="agent-swarm">
           <p class="pc-kind">Autonomous engineering · Agent swarm</p>
