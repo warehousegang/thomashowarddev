@@ -8,7 +8,7 @@
   <title>My Resume | Thomas Howard</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css?v=wwb-2">
-  <link rel="stylesheet" href="./resume.css?v=paper-3">
+  <link rel="stylesheet" href="./resume.css?v=paper-4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,47 +29,62 @@
     <article class="resume-document" aria-label="Thomas Howard’s résumé">
 <header class="resume-identity"><h1>Thomas Howard</h1>
 <p class="resume-role"><strong>Head of Applied AI</strong> · Agentic &amp; Voice AI · RAG · Predictive ML · AI Evaluation &amp; Safety</p>
-<p class="resume-contact">New York, NY · 929.505.6058 · <a href="mailto:thomashoward206@gmail.com">thomashoward206@gmail.com</a></p>
+<p class="resume-contact">Hell’s Kitchen, New York, NY · 929.505.6058 · <a href="mailto:thomashoward206@gmail.com">thomashoward206@gmail.com</a></p>
 <p class="resume-contact"><a href="https://www.linkedin.com/in/thomashow/">linkedin.com/in/thomashow</a> · <a href="https://github.com/warehousegang">github.com/warehousegang</a> · <a href="https://thomashoward.dev">thomashoward.dev</a></p>
 </header>
 <div class="resume-layout">
-<nav class="resume-nav" aria-label="Résumé sections"><p>ON THIS PAGE</p><ul><li><a href="#summary"><span aria-hidden="true">01</span>Summary</a></li><li><a href="#experience"><span aria-hidden="true">02</span>Experience</a></li><li><a href="#earlier-experience"><span aria-hidden="true">03</span>Earlier work</a></li><li><a href="#skills"><span aria-hidden="true">04</span>Skills</a></li><li><a href="#education"><span aria-hidden="true">05</span>Education</a></li></ul></nav>
+<nav class="resume-nav" aria-label="Résumé sections"><p>ON THIS PAGE</p><ul><li><a href="#summary"><span aria-hidden="true">01</span>Summary</a></li><li><a href="#experience"><span aria-hidden="true">02</span>Experience</a></li><li><a href="#earlier-experience"><span aria-hidden="true">03</span>Earlier work</a></li><li><a href="#projects"><span aria-hidden="true">04</span>Projects</a></li><li><a href="#skills"><span aria-hidden="true">05</span>Skills</a></li><li><a href="#education"><span aria-hidden="true">06</span>Education</a></li></ul></nav>
 <div class="resume-content">
 <section class="resume-section" id="summary" aria-labelledby="summary-title"><h2 id="summary-title"><span class="resume-section-marker" aria-hidden="true">//</span>Summary</h2>
-<p>Hands-on Applied AI leader who builds production LLM agents and the controls that make them safe to ship. Sole Applied AI engineer at a healthcare SaaS company, also leading its small engineering team: conceived, built, and shipped its AI product line from scratch, from Sally, a patient-facing voice agent now live in production, to Symphony, the governed system of 10 specialized engineering agents used to build its products. Previously led a 12-person engineering organization for seven years. Builds with agents: sets the architecture, writes the task contracts, and reviews every change, in Python, TypeScript, and Go. Works across the applied AI stack: LLM agents, retrieval-augmented generation (RAG) over clinical data, explainable predictive ML in Python and scikit-learn, and the evaluation and MLOps practices that keep them reliable.</p>
+<p>Hands-on Applied AI leader who builds <strong>production AI systems and the controls that make them safe to ship</strong>. At a healthcare software company, sets the AI roadmap with the CEO and enterprise clients, leads engineering, and in 2026 took <strong>five enterprise applications to production</strong>, built by Claude agents running through a <strong>software factory</strong> he designed: the same pattern as Stripe’s Minions and Spotify’s Honk, at startup scale. Built <strong>Sally</strong>, a patient-facing voice agent handling ~25,000 calls a month. Works across the applied AI stack: LLM and voice agents, retrieval-augmented generation (RAG) over clinical data, explainable predictive ML in Python and scikit-learn, and the evaluation and MLOps practices that keep them reliable. Previously led a <strong>12-person engineering organization</strong> for seven years.</p>
 </section>
 <section class="resume-section" id="experience" aria-labelledby="experience-title"><h2 id="experience-title"><span class="resume-section-marker" aria-hidden="true">//</span>Experience</h2>
 <div class="resume-position"><div class="resume-job"><h3>Head of Applied AI, Snap eHealth</h3><p class="resume-date">Jun 2026 – Present</p></div>
-<p>Promoted to Head of Applied AI at this healthcare SaaS company, which makes referral and Annual Wellness Visit (AWV) software for primary care clinics, after four years building its AI platform; own Applied AI strategy, product architecture, and engineering delivery, while remaining the company&#x27;s hands-on AI engineer.</p>
+<p>Lead AI at a healthcare SaaS company that makes referral and Annual Wellness Visit (AWV) software for primary care clinics. Own Applied AI strategy, product architecture, and engineering delivery, and remain the company’s hands-on AI engineer, building through governed coding agents.</p>
 <p class="resume-subhead"><strong>Strategy &amp; leadership</strong></p>
 <ul>
-<li>Set the AI roadmap with the CEO and partner directly with CIOs, CTOs, CEOs and board executives at enterprise clients to turn business requirements into product requirements and agentic design patterns.</li>
-<li>Launched four products (Sally, Referral Intelligence, VBC360, Workflows) as one Value-Based Care platform on the athenahealth Marketplace, sized at ~$30K in added annual revenue per practice and a $9M annual revenue opportunity.</li>
-<li>Led launch strategy through staged pilot cohorts, starting with ~75 patients at OnPoint Medical Group and validating outcomes before scaling; 14 groups are scheduled to onboard after the new year.</li>
-<li>Direct a lean engineering team through speed-versus-stability trade-offs, consolidating infrastructure onto one cloud platform with continuous daily deployments; train our senior engineer in AI-assisted development.</li>
+<li>Set the AI roadmap with the CEO and work directly with client executives, including the CEO and board of OnPoint Medical Group, to turn business needs into product requirements and agent designs.</li>
+<li>Launched five products (Sally, Referral Intelligence, VBC360, Workflows, ClearLane) as one Value-Based Care platform on the athenahealth Marketplace, sized at ~$30K in added annual revenue per practice and a $9M annual revenue opportunity.</li>
+<li>Led launch through staged pilot cohorts, starting with ~75 patients at OnPoint Medical Group and validating outcomes before scaling; 14 groups are scheduled to onboard after the new year.</li>
+<li>Lead a lean engineering team with continuous daily deployments; brought our senior engineer, initially skeptical of AI-generated code, into agent-driven development by gating agent output with linters, code checks, and CI.</li>
 </ul>
 <p class="resume-subhead"><strong>Hands-on</strong></p>
 <ul>
-<li>Built Sally, a production healthcare voice agent grounded in live practice-management and EHR data through structured tool calls for identity, scheduling, and consent: the LLM handles intent and conversation, while deterministic state machines handle consent, identity verification, and anything that changes a record.</li>
-<li>Built retrieval-augmented generation (RAG) into the Health Risk Assessment (HRA) and Personalized Prevention Plan (PPPS) workflows, grounding generated risk assessments and prevention recommendations in retrieved patient data and supporting evidence, with traceable sources.</li>
-<li>Designed a 180-scenario evaluation and release gate, run 20 times per scenario, that surfaced a call-termination failure in 40% of runs and reached 3,600/3,600 passes.</li>
-<li>Defined fallback behavior for timeouts, hang-ups, off-topic requests, and tool errors, with deterministic logic for anything outside the agent&#x27;s scope.</li>
-<li>Delivered four agent applications in four months with Symphony, my governed multi-agent coding system, now serving ~1,200 users across four clinics with zero production incidents.</li>
+<li>Built Sally, a production healthcare voice agent handling ~25,000 patient calls a month, grounded in live practice-management and EHR data through structured tool calls. The LLM handles conversation; deterministic state machines handle consent, identity verification, anything that changes a record, and fallbacks for timeouts, hang-ups, and tool errors.</li>
+<li>Designed a 180-scenario evaluation and release gate, run 20 times per scenario. It caught Sally ending calls before her goodbye finished in 40% of runs; I fixed this by tightening the end-call tool contract and making call close uninterruptible, and the gate now passes 3,600/3,600 runs.</li>
+<li>Built retrieval-augmented generation (RAG) into the Health Risk Assessment (HRA) and Personalized Prevention Plan (PPPS) workflows, retrieving each patient’s clinical data to ground generated risk assessments and prevention recommendations, with traceable sources.</li>
+<li>Built the software factory, Snap’s 14-step, agent-run build process from spec to release (the same pattern as Stripe’s Minions and Spotify’s Honk, at startup scale), where 50–100 Claude agents complete 75+ Linear tickets a night:
+<ul>
+<li>each Linear ticket becomes one agent task, and each PR bundles up to 8–10 related tickets</li>
+<li>risk tiers add eval sets, security checks, and feature flags for changes touching patient data or Sally’s behavior</li>
+<li>PRs are capped at 400 lines and get AI review; feature and larger PRs need human approval, while small fixes merge on passing tests</li>
+<li>releases go out behind feature flags with a 24-hour watch</li>
+<li>agents follow shared AGENTS.md rule files, and repeated review comments become new rules or lint checks</li>
+<li>runs on the internal developer platform and Backstage catalog I built, the same foundation Spotify’s Honk uses</li>
+<li>scales by adding agent workers, not by redesign: ticket-driven intake, isolated execution, deterministic gates, and risk-based review</li>
+</ul></li>
+<li>Built a Linear-driven chain of Claude agents (spec, design, contract) that feeds nightly coding agents and responds within seconds through a Linear webhook and AWS Lambda.</li>
+<li>Delivered 5 agent-written enterprise applications in four months through the factory, including their frontends; they now serve ~1,200 users across four clinics with zero production incidents. Ship 50–75 PRs a week.</li>
 </ul>
 </div>
 <div class="resume-position"><div class="resume-job"><h3>Head of AI Platform &amp; Product, Snap eHealth</h3><p class="resume-date">Oct 2022 – Jun 2026</p></div>
-<p>Drove product roadmap alignment and executive buy-in for enterprise AI transformation, managing scope trade-offs and risk frameworks across multi-stakeholder initiatives, while building the AI platform hands-on.</p>
-<p class="resume-subhead"><strong>Strategy &amp; leadership</strong></p>
+<p>Built Snap’s AI and engineering platform, including its quality engineering, while leading enterprise AI adoption and owning AI risk and scope trade-offs.</p>
+<p class="resume-subhead"><strong>Platform &amp; leadership</strong></p>
 <ul>
-<li>Defined user stories and operational requirements for multi-agent control planes, specifying deterministic triage logic, automated safety gates, and human escalation pathways.</li>
-<li>Established product evaluation standards on Amazon Bedrock, leading the creation of goldset benchmark suites and guardrails to minimize model drift and ensure enterprise compliance.</li>
-<li>Defined product specifications for explainable machine learning ranking systems, ensuring transparent scoring models, precision metrics, and automated abstention protocols.</li>
+<li>Built the engineering platform:
+<ul>
+<li>a custom internal developer platform with Backstage as the service catalog</li>
+<li>a test-infrastructure platform</li>
+<li>CI on every PR running lint, type checks, tests with a coverage gate, and security scans, behind branch protection and human merge approval</li>
+</ul></li>
+<li>Rolled out AI tools to the product and sales teams, and built the sales CMS and the product design catalog with AI.</li>
+<li>Established LLM evaluation standards on Amazon Bedrock, building goldset benchmark suites and guardrails to limit model drift and support enterprise compliance.</li>
 </ul>
 <p class="resume-subhead"><strong>Hands-on</strong></p>
 <ul>
 <li>Designed and built an AI engineering control plane: specialized monitoring, security, and SRE agents producing structured evidence, with deterministic triage, bounded remediation, protected verification gates, and human escalation.</li>
 <li>Built an AI test-intelligence system that decomposed product stories, generated test requirements and API tests, analyzed defects, and targeted retests.</li>
-<li>Designed and implemented Referral Intelligence, a standalone Python and scikit-learn ranking service combining clinical quality, outcomes, eligibility, availability, and proximity, with evidence normalization, missing-data handling, confidence scoring, explainable recommendations, and abstention; validated on synthetic evaluation scenarios, with production data integration underway.</li>
+<li>Designed and implemented Referral Intelligence, a standalone Python and scikit-learn service that helps primary care physicians choose the right specialist inside Workflows. It ranks specialists on clinical quality, outcomes, eligibility, availability, and proximity, with confidence scoring, explainable recommendations, and abstention, and is validated on synthetic scenarios ahead of CMS claims data.</li>
 <li>Developing supervised models to predict 30-day referral completion, with leakage prevention and evaluation on precision, recall, ROC-AUC, and calibration.</li>
 </ul>
 </div>
@@ -87,13 +102,30 @@
 <div class="resume-earlier-role"><p><strong>SDET</strong>, Community Health Plan of Washington</p><p class="resume-date">Aug 2011 – Jun 2012</p></div>
 <div class="resume-earlier-role"><p><strong>SDET</strong>, Xperience Communications</p><p class="resume-date">Aug 2010 – Aug 2011</p></div>
 </section>
+<section class="resume-section" id="projects" aria-labelledby="projects-title"><h2 id="projects-title"><span class="resume-section-marker" aria-hidden="true">//</span>Projects</h2>
+<div class="resume-position"><div class="resume-job"><h3>Who Will Buy? Predicting Email Response, Checked Against a Randomized Test</h3><p class="resume-date"><a href="https://warehousegang.github.io/who-will-buy/">Live page</a> · <a href="https://github.com/warehousegang/who-will-buy">GitHub</a></p></div>
+<ul>
+<li>Built an end-to-end ML case study on 64,000 customers from a randomized email test: three model families against baselines, chosen on validation with a pre-set +0.01 AUC bar (logistic regression kept), and the test set scored once (AUC 0.63, bootstrap range 0.61–0.64).</li>
+<li>Simulated biased email targeting: a naive comparison overstated the email’s effect (+7.3 vs. a true +4.5 pts); stratification and inverse-propensity weighting brought it to +4.0 and +3.9 pts, both inside the randomized answer’s range.</li>
+<li>Added a leakage check that blocks post-outcome fields (a leaked spend field lifted AUC from 0.627 to 0.651), Platt vs. isotonic calibration, and abstention on too-close-to-call cases; built and reviewed nightly by my public Claude agent swarm.</li>
+</ul>
+</div>
+<div class="resume-position"><div class="resume-job"><h3>Ask the 10-Ks: RAG over SEC Filings</h3><p class="resume-date"><a href="https://sec-10k-rag-production.up.railway.app">Live demo</a> · <a href="https://github.com/warehousegang/sec-10k-rag">GitHub</a></p></div>
+<ul>
+<li>Built RAG over 150 SEC 10-K filings (50 companies, ~18K pages) with structure-aware parsing, hybrid BM25 + dense search on pgvector, and a cross-encoder reranker; recall@10 rose from 0.55 to 0.75 over a dense baseline.</li>
+<li>Built an eval harness (73-question golden set, held-out sets, bootstrap CIs, pre-registered ablations) that showed a year filter worth +0.16 recall didn’t generalize, so it was dropped from the headline claims.</li>
+<li>Grounded Claude’s answers in sentence-level citations to the source filing: 93% correct on held-out questions, 99–100% of claims supported, all 32 unanswerable questions declined.</li>
+<li>Deployed with FastAPI, React, and Docker: streaming answers, retrieval-trace UI, rate limits, caching, a spend cap, and a Retell voice mode that answers spoken questions through a signed tool call to the same cited retrieval.</li>
+</ul>
+</div>
+</section>
 <section class="resume-section" id="skills" aria-labelledby="skills-title"><h2 id="skills-title"><span class="resume-section-marker" aria-hidden="true">//</span>Skills</h2>
 <p class="resume-skill"><strong>Product Leadership:</strong> <span>technical product strategy, zero-to-one product roadmap execution, agent task decomposition, scope reduction, eval-driven release criteria, executive &amp; technical stakeholder management</span></p>
-<p class="resume-skill"><strong>AI &amp; Agent Platforms:</strong> <span>retrieval-augmented generation (RAG), conversational &amp; voice agents, multi-agent orchestration, tool integration, context engineering, structured outputs, Amazon Bedrock, Codex</span></p>
-<p class="resume-skill"><strong>ML &amp; Predictive Modeling:</strong> <span>supervised classification, explainable ranking, feature engineering, data-leakage prevention, model evaluation (precision, recall, ROC-AUC, calibration), confidence scoring &amp; abstention, scikit-learn</span></p>
-<p class="resume-skill"><strong>MLOps &amp; LLMOps:</strong> <span>eval-gated releases, reproducible model &amp; ranking evaluations, synthetic test datasets, scenario-based agent evaluation, goldset benchmarks, regression harnesses, version-controlled models &amp; services, model drift controls, safety guardrails, model-cost controls, human-in-the-loop approval</span></p>
-<p class="resume-skill"><strong>Technical Architecture:</strong> <span>Python, Go, TypeScript, React, Node.js/Express, REST APIs, PostgreSQL, Redis, scikit-learn, system design, enterprise integrations</span></p>
-<p class="resume-skill"><strong>Cloud &amp; Operations:</strong> <span>AWS (Bedrock, ECS Fargate, RDS PostgreSQL, VPC, IAM, CloudFront, S3), Terraform, CI/CD, observability; previously Kubernetes</span></p>
+<p class="resume-skill"><strong>AI &amp; Agent Platforms:</strong> <span>retrieval-augmented generation (RAG), conversational &amp; voice agents, background coding agents, multi-agent orchestration, tool integration, context engineering, structured outputs, Claude, Amazon Bedrock, Codex</span></p>
+<p class="resume-skill"><strong>ML &amp; Predictive Modeling:</strong> <span>supervised classification, explainable ranking, feature engineering, data-leakage prevention, model evaluation (precision, recall, ROC-AUC, calibration), confidence scoring &amp; abstention, probability calibration (Platt, isotonic), bootstrap uncertainty, confounding adjustment (stratification, inverse-propensity weighting), scikit-learn</span></p>
+<p class="resume-skill"><strong>MLOps &amp; LLMOps:</strong> <span>eval-gated releases, reproducible model &amp; ranking evaluations, synthetic test datasets, scenario-based agent evaluation, goldset benchmarks, retrieval &amp; LLM evaluation, regression harnesses, version-controlled models &amp; services, model drift controls, safety guardrails, model-cost controls, human-in-the-loop approval</span></p>
+<p class="resume-skill"><strong>Technical Architecture:</strong> <span>Python, Go, TypeScript, React, Node.js/Express, FastAPI, REST APIs, PostgreSQL/pgvector, Redis, scikit-learn, system design, enterprise integrations</span></p>
+<p class="resume-skill"><strong>Cloud &amp; Operations:</strong> <span>AWS (Bedrock, ECS Fargate, RDS PostgreSQL, VPC, IAM, CloudFront, S3), Docker, Terraform, CI/CD, observability; previously Kubernetes</span></p>
 </section>
 <section class="resume-section" id="education" aria-labelledby="education-title"><h2 id="education-title"><span class="resume-section-marker" aria-hidden="true">//</span>Education</h2>
 <p><strong>Harvard University</strong>, Harvard Extension School | Special Student, on-campus courses in Harvard College | GPA 3.9</p>

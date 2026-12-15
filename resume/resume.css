@@ -100,3 +100,6 @@
   .resume-document :is(h1, h2, h3), .resume-job { break-after: avoid; }
   .resume-document li { break-inside: avoid; }
 }
+.resume-document li > ul { margin-top: 8px !important; }
+.resume-document li li { margin-bottom: 4px; }
+.resume-document .resume-job .resume-date a { color: var(--r-accent); }
