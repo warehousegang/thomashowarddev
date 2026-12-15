@@ -1083,3 +1083,10 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
   .ft-talk .ft-mic { animation: ft-pulse 1.8s ease-in-out infinite; }
   @keyframes ft-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(17, 19, 24, .35); } 50% { box-shadow: 0 0 0 5px rgba(17, 19, 24, 0); } }
 }
+
+/* Projects page: Who Will Buy? card, full width, ice cyan on charcoal */
+.sheet .pc-wwb { --pc: #5ce1ff; --pc-ink: #eefbff; --pc-bg: linear-gradient(160deg, #16191d, #0b0c0e); grid-column: 1 / -1; }
+.sheet .pc-wwb p { max-width: 70ch; }
+.sheet .pc-wwb .pc-tech { color: #8a9aa3 !important; }
+.sheet .pc-wwb .pc-links a { color: var(--pc-ink); border-bottom-color: var(--pc); }
+.sheet .pc-wwb .pc-links a:hover { background: var(--pc); color: #0b0c0e; }
