@@ -1131,3 +1131,10 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 @media (max-width: 860px) {
   .wwb-feature { grid-template-columns: 1fr; padding: 28px 22px; }
 }
+
+/* Projects page: The Agent Golf Course card, full width, flag red on night turf */
+.sheet .pc-golf { --pc: #ff3b6b; --pc-ink: #fff0f3; --pc-bg: linear-gradient(160deg, #0c2418, #030b07); grid-column: 1 / -1; }
+.sheet .pc-golf p { max-width: 70ch; }
+.sheet .pc-golf .pc-tech { color: #a7b8ad !important; }
+.sheet .pc-golf .pc-links a { color: var(--pc-ink); border-bottom-color: var(--pc); }
+.sheet .pc-golf .pc-links a:hover { background: var(--pc); color: #030b07; }
