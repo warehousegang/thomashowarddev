@@ -1139,3 +1139,50 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .sheet .pc-golf .pc-foot { border-top-color: rgba(242, 251, 233, .3); }
 .sheet .pc-golf .pc-links a { color: var(--pc-ink); border-bottom-color: #8fdc6e; }
 .sheet .pc-golf .pc-links a:hover { background: var(--pc); color: #11452a; }
+
+/* Homepage: Agent Golf banner, slim; fairway green with sunshine yellow */
+.golf-feature { --golf-sun: #ffd23a; --golf-lime: #b6f06a; --golf-turf: #2a8048; --golf-ink: #f6ffef;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: center;
+  margin-top: 28px; padding: clamp(20px, 3vw, 28px) clamp(24px, 5vw, 56px); border-radius: 16px; overflow: hidden; color: var(--golf-ink);
+  border: 1px solid rgba(255, 210, 58, .35); box-shadow: 0 0 60px rgba(42, 128, 72, .28);
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(255, 210, 58, .22), transparent 45%),
+    linear-gradient(rgba(246, 255, 239, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(246, 255, 239, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(160deg, #2a7a45 0%, #175a32 55%, #0c3a20 100%); }
+.golf-feature p { margin: 0; }
+.golf-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--mono); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--golf-sun); margin-bottom: 8px !important; }
+.golf-badge { padding: 2px 9px; border-radius: 999px; background: var(--golf-sun); color: #0c3a20; font-weight: 700; box-shadow: 0 0 14px rgba(255, 210, 58, .55); }
+.golf-wordmark { display: flex; flex-wrap: wrap; align-items: baseline; margin: 0 0 8px; font-family: var(--mono); font-size: clamp(1.9rem, 4.2vw, 2.8rem); line-height: 1; letter-spacing: -.06em; color: var(--golf-ink); }
+.golf-light { font-weight: 300; opacity: .88; margin-right: .18em; }
+.golf-end { white-space: nowrap; }
+.golf-bold { font-weight: 800; background: linear-gradient(90deg, var(--golf-sun), var(--golf-lime)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.golf-dot { display: inline-block; width: .16em; height: .16em; margin-left: .06em; background: var(--golf-sun); box-shadow: 0 0 16px rgba(255, 210, 58, .9); }
+.golf-tag { max-width: 44ch; font-size: clamp(.98rem, 1.6vw, 1.1rem); line-height: 1.4; color: rgba(246, 255, 239, .92); margin-bottom: 16px !important; }
+.golf-tag strong { font-weight: 700; color: #fff; }
+.golf-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.golf-button { padding: .75em 1.3em; background: linear-gradient(90deg, var(--golf-sun), var(--golf-lime)); color: #0c3a20; font-weight: 600; }
+.golf-button:hover { color: #0c3a20; box-shadow: 0 8px 24px rgba(255, 210, 58, .4); }
+.golf-link { font-family: var(--mono); font-size: .86rem; color: var(--golf-ink); text-decoration: none; border-bottom: 1px solid rgba(255, 210, 58, .5); padding-bottom: 2px; }
+.golf-link:hover { color: #fff; border-bottom-color: var(--golf-sun); }
+.golf-scene { display: block; width: 100%; height: auto; max-height: 150px; overflow: visible; }
+.golf-green { fill: #3b9a58; }
+.golf-stripe { fill: rgba(246, 255, 239, .07); }
+.golf-edge { fill: none; stroke: rgba(182, 240, 106, .55); stroke-width: 2; }
+.golf-aim { stroke: rgba(246, 255, 239, .35); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
+.golf-hole { fill: #06210f; stroke: rgba(0, 0, 0, .35); stroke-width: 1; }
+.golf-pole { stroke: #f6ffef; stroke-width: 2.5; stroke-linecap: round; }
+.golf-flag { fill: var(--golf-sun); filter: drop-shadow(0 0 6px rgba(255, 210, 58, .7)); transform-box: fill-box; transform-origin: left center; animation: golf-wave 1.6s ease-in-out infinite; }
+.golf-ball { fill: #ffffff; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); transform-box: fill-box; transform-origin: center; animation: golf-putt 4.2s cubic-bezier(.25, .7, .35, 1) infinite; }
+@keyframes golf-wave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(4deg) scaleX(.9); } }
+@keyframes golf-putt {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  62% { transform: translate(244px, 0) scale(1); opacity: 1; }
+  70% { transform: translate(250px, 3px) scale(.55); opacity: 0; }
+  92% { transform: translate(0, 0) scale(1); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .golf-flag, .golf-ball { animation: none; } .golf-ball { transform: translate(226px, 0); } }
+@media (max-width: 860px) {
+  .golf-feature { grid-template-columns: 1fr; padding: 22px; }
+  .golf-scene { max-height: 110px; }
+}
