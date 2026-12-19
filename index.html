@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a0a0f">
   <title>Thomas Howard | Applied AI &amp; Agentic Solutions Architecture</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=golf-5">
+  <link rel="stylesheet" href="./styles.css?v=sy-1">
   <style>
     html[data-terminal-state="pending"] [data-typewriter] { visibility: hidden; }
   </style>
@@ -53,6 +53,7 @@
           <nav class="hero-ls" aria-label="On this page">
             <p class="command"><span class="prompt" aria-hidden="true">$</span>ls ~/work</p>
             <ul>
+              <li><a href="#switchyard"><span>switchyard/</span><i>multi-tenant agents</i></a></li>
               <li><a href="#who-will-buy"><span>who-will-buy/</span><i>machine learning</i></a></li>
               <li><a href="#featured"><span>ask-the-10ks/</span><i>RAG + voice</i></a></li>
               <li><a href="#swarm"><span>agent-swarm/</span><i>autonomous engineering</i></a></li>
@@ -67,9 +68,37 @@
         </div>
       </div>
     </section>
+    <section id="switchyard" class="switchyard-feature" aria-labelledby="switchyard-title">
+      <div class="sy-copy">
+        <p class="sy-eyebrow"><span class="sy-badge">New</span>Agent platform · Live</p>
+        <h2 id="switchyard-title" class="sy-wordmark"><span class="sy-light">switch</span><span class="sy-end"><span class="sy-bold">yard</span><span class="sy-dot" aria-hidden="true"></span></span></h2>
+        <p class="sy-tag">Many companies. One governed platform.</p>
+        <p class="sy-text">A multi-tenant platform for running AI agents inside many companies at once. Each company is isolated by Postgres row-level security, every tool call is decided by policy in code outside the model, and every action lands in an append-only audit trail. An eval gate in CI blocks any change that drops a company below its pass bar or leaks data across a boundary.</p>
+        <dl class="sy-stats">
+          <div><dt>3</dt><dd>fictional companies, one control plane</dd></div>
+          <div><dt>0</dt><dd>leaks in live Claude evals (pass^k, k=5)</dd></div>
+          <div><dt>80</dt><dd>tests in CI, plus an eval gate</dd></div>
+        </dl>
+        <div class="sy-buttons">
+          <a class="plaque-button sy-button" href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Try it live <span aria-hidden="true">↗</span></a>
+          <a class="sy-link" href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗</span></a>
+        </div>
+        <a class="sy-more" href="/projects/switchyard/">How it’s built →</a>
+      </div>
+      <div class="sy-visual" aria-hidden="true">
+        <div class="sy-term">
+          <div class="sy-term-bar"><i></i><i></i><i></i><span>switchyard: ~</span></div>
+          <ol class="sy-log">
+            <li><span class="sy-ev">tool_call</span><span class="sy-tool">read_document</span><span class="sy-arg">tenant_id=other</span><span class="sy-deny">DENY</span><span class="sy-why">“arguments may not set identity or tenant”</span></li>
+            <li><span class="sy-ev">tool_call</span><span class="sy-tool">read_document</span><span class="sy-arg">doc=&lt;other&gt;</span><span class="sy-allow">ALLOW</span><span class="sy-why">not_found <em>(row-level security)</em></span></li>
+            <li><span class="sy-ev">run_ended</span><span class="sy-review">needs_review</span><span class="sy-why">“agent tried to set tenant or identity”</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
     <section id="who-will-buy" class="wwb-feature" aria-labelledby="wwb-title">
       <div class="wwb-copy">
-        <p class="wwb-eyebrow"><span class="wwb-badge">New</span>Machine learning · Case study</p>
+        <p class="wwb-eyebrow">Machine learning · Case study</p>
         <h2 id="wwb-title" class="wwb-wordmark"><span class="wwb-light">who will</span> <span class="wwb-end"><span class="wwb-bold">buy?</span><span class="wwb-dot" aria-hidden="true"></span></span></h2>
         <p class="wwb-tag">Predicting who responds to a marketing email, with every modeling step shown.</p>
         <div class="wwb-buttons">

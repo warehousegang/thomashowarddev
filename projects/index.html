@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Projects by Thomas Howard: Who Will Buy?, The Agent Golf Course, Ask the 10-Ks, Agent Swarm, the software factory, Sally, and Referral Intelligence.">
+  <meta name="description" content="Projects by Thomas Howard: Switchyard, Who Will Buy?, The Agent Golf Course, Ask the 10-Ks, Agent Swarm, the software factory, Sally, and Referral Intelligence.">
   <meta name="theme-color" content="#0a0a0f">
   <title>AI Projects | Thomas Howard</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../styles.css?v=golf-5">
+  <link rel="stylesheet" href="../styles.css?v=sy-1">
 </head>
 <body class="theme-projects themed">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,6 +30,14 @@
         <p class="sh-tag">What I’ve built, how it works, and where each one stands.</p>
       </header>
       <div class="project-grid">
+        <article class="project-card pc-switchyard" id="switchyard">
+          <p class="pc-kind">Agent platform · Live</p>
+          <h2><a href="switchyard/">switchyard</a></h2>
+          <p>Many companies. One governed platform.</p>
+          <p>A multi-tenant platform for running AI agents inside many companies at once. Each company is isolated by Postgres row-level security, every tool call is decided by policy in code outside the model, and every action lands in an append-only audit trail. An eval gate in CI blocks any change that drops a company below its pass bar or leaks data across a boundary.</p>
+          <p class="pc-tech">Python · FastAPI · Postgres (row-level security) · Claude · Railway</p>
+          <p class="pc-foot"><span class="pc-links"><a href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Try it live ↗</a> <a href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code ↗</a></span><span>How it’s built →</span></p>
+        </article>
         <article class="project-card pc-wwb" id="who-will-buy">
           <p class="pc-kind">Machine learning · Case study</p>
           <h2><a href="https://warehousegang.github.io/who-will-buy/" target="_blank" rel="noopener noreferrer">who will buy?</a></h2>
