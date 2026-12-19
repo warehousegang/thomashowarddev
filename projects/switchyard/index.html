@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Switchyard: a multi-tenant platform for running AI agents inside many companies at once, with Postgres row-level security, policy decisions outside the model, an append-only audit trail and an eval gate in CI.">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Switchyard | Thomas Howard</title>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../styles.css?v=sy-1">
+</head>
+<body class="theme-switchyard themed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-light">thomas</span><span class="brand-bold">howard</span><span class="brand-dot" aria-hidden="true"></span></a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Blog</a><a href="../../notes/">Notes</a><a href="../../projects/" aria-current="page">Projects</a><span class="nav-github"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></span><a href="../../resume/">My Resume</a></nav>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Blog</a><a href="../../notes/">Notes</a><a href="../../projects/" aria-current="page">Projects</a><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a><a href="../../resume/">My Resume</a></nav>
+      </details>
+    </div>
+  </header>
+    <main id="main" class="site">
+
+    <a class="back-link" href="../">← All projects</a>
+    <article class="reading">
+      <header class="sheet-head">
+        <p class="sh-crumb">thomashoward.dev / projects / switchyard</p>
+        <p class="sh-eyebrow">Agent platform · Live</p>
+        <h1 class="sh-wordmark"><span class="sh-light">switch</span><span class="sh-end"><span class="sh-bold">yard</span><span class="sh-dot" aria-hidden="true"></span></span></h1>
+        <p class="sh-tag">Many companies. One governed platform.</p>
+        <div class="swarm-links">
+          <a class="plaque-button sy-button" href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Try it live <span aria-hidden="true">↗</span></a>
+          <a class="sy-link" href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+
+      <h2 id="what">What it is</h2>
+      <p>A multi-tenant platform for running AI agents inside many companies at once. Each company is isolated by Postgres row-level security, every tool call is decided by policy in code outside the model, and every action lands in an append-only audit trail. An eval gate in CI blocks any change that drops a company below its pass bar or leaks data across a boundary.</p>
+      <figure class="sy-shot">
+        <a href="../../assets/switchyard/landing.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/landing.jpg" width="1400" height="1084" loading="lazy" alt="Switchyard landing page: a terminal-style card offering four seats to enter as (an operations manager at Northwind HVAC Supply, a procurement lead at BrightSmile Dental Group, a forward-deployed engineer and a platform admin), above four guarantees: isolation in the database, policy outside the model, append-only audit, and evals gating every release."></a>
+        <figcaption>The live demo. Pick a seat at one of the fictional companies and run an agent.</figcaption>
+      </figure>
+
+      <h2 id="problem">The problem</h2>
+      <p>Enterprise AI pilots stall on permissions, tenancy and audit, not on the model. Switchyard is built around those three.</p>
+
+      <h2 id="tool-call">How a tool call is decided</h2>
+      <ol class="swarm-flow">
+        <li><div><strong>The model proposes</strong><span>It asks to call a tool. It can’t run anything itself.</span></div></li>
+        <li><div><strong>Budget charged</strong><span>The run pays for the step before anything happens.</span></div></li>
+        <li><div><strong>Policy decides</strong><span>Code outside the model allows or denies the call, using only the signed run credential and the company’s config.</span></div></li>
+        <li><div><strong>The tool runs inside one company</strong><span>A database transaction bound to a single company, with row-level security on.</span></div></li>
+        <li class="is-branch"><div><strong>Audit event written</strong><span>Every decision and result lands in the append-only trail.</span></div></li>
+      </ol>
+      <figure class="sy-shot">
+        <a href="../../assets/switchyard/run.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/run.jpg" width="1400" height="1052" loading="lazy" alt="Audit trail for one run: a read_document call that tries to set another company's tenant_id is denied with “arguments may not set identity or tenant”, the retry without it is allowed but returns not_found because of row-level security, and the run ends as needs_review."></a>
+        <figcaption>A blocked cross-company attempt, as it appears in the audit trail.</figcaption>
+      </figure>
+
+      <h2 id="defense">Defense in depth</h2>
+      <ul class="swarm-guards">
+        <li><strong>Policy engine</strong>Every tool call is decided in code, outside the model.</li>
+        <li><strong>Short-lived per-run credentials</strong>Each run gets its own scoped, signed credential.</li>
+        <li><strong>FORCE row-level security</strong>The runtime database role can’t bypass it.</li>
+        <li><strong>Append-only audit</strong>Enforced by a database trigger.</li>
+      </ul>
+
+      <h2 id="evals">Evals</h2>
+      <ul>
+        <li>Shared and per-company scenarios run k times and scored as pass^k.</li>
+        <li>Canary leak tests check that no company’s data reaches another.</li>
+        <li>CI fails on any leak, or on any company below its bar.</li>
+        <li>A deliberately broken change was pushed to prove the gate blocks it.</li>
+      </ul>
+
+      <h2 id="fde">For forward-deployed engineers</h2>
+      <ul>
+        <li><code>agentplatform client new | check | sync | eval</code> sets up a company, and every config problem is reported with its fix.</li>
+        <li><code>agentplatform tool new</code> scaffolds a connector, and a contract harness automatically attacks every tool with another company’s data.</li>
+        <li>An FDE console scoped to assigned companies, showing metadata only.</li>
+      </ul>
+      <figure class="sy-shot">
+        <a href="../../assets/switchyard/fde.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/fde.jpg" width="1400" height="1035" loading="lazy" alt="FDE console titled “My clients”: three fictional companies with their go-live checklists, latest evals and time to first value, and the four agentplatform client commands for onboarding a new client."></a>
+        <figcaption>The FDE console: configuration and health only, never a client’s data.</figcaption>
+      </figure>
+
+      <h2 id="learned">What I learned</h2>
+      <p>The first live Claude run tripped its own token budget: 8K had been sized for the offline model. Budgets were recalibrated from real traces, and the eval suite caught the same misconfiguration for a second company before release.</p>
+
+      <h2 id="links">Links</h2>
+      <ul>
+        <li><a href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/warehousegang/agent-platform/blob/main/docs/fde-quickstart.md" target="_blank" rel="noopener noreferrer">FDE quickstart (docs/fde-quickstart.md) <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/warehousegang/agent-platform/tree/main/docs/adr" target="_blank" rel="noopener noreferrer">Architecture decision records (docs/adr/) <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <p class="sy-stack">Python · FastAPI · Postgres (row-level security) · Claude · Railway</p>
+      <div class="swarm-links">
+          <a class="plaque-button sy-button" href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Try it live <span aria-hidden="true">↗</span></a>
+          <a class="sy-link" href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗</span></a>
+        </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-intro"><a class="brand" href="../../" aria-label="Thomas Howard, home"><span class="brand-light">thomas</span><span class="brand-bold">howard</span><span class="brand-dot" aria-hidden="true"></span></a><p>Applied AI, conversational agents, and the architecture behind useful agentic systems.</p></div>
+        <div><h2 class="footer-title">Explore</h2><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../../blog/">Blog</a><a href="../../notes/">Notes</a><a href="../../projects/">Projects</a></nav></div>
+        <div><h2 class="footer-title">Connect</h2><div class="footer-links"><a href="https://github.com/warehousegang" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../../resume/">My Resume</a><a href="https://www.linkedin.com/in/thomashow/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://x.com/iloveGoMan" target="_blank" rel="noopener noreferrer">X ↗</a></div></div>
+      </div>
+      <div class="footer-bottom">© 2026 Thomas Howard</div>
+    </div>
+  </footer>
+  <script data-goatcounter="https://thomashoward.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
