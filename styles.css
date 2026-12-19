@@ -1140,3 +1140,28 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .sheet .pc-golf .pc-links a { color: var(--pc-ink); border-bottom-color: #8fdc6e; }
 .sheet .pc-golf .pc-links a:hover { background: var(--pc); color: #11452a; }
 
+
+/* Projects page: animated putt inside the golf card (ball rolls into the hole by the flag) */
+.sheet .pc-golf-scene { margin: 4px 0 18px; }
+.sheet .pc-golf-scene svg { display: block; width: 100%; max-width: 420px; height: auto; overflow: visible; }
+.sheet .pc-golf .pg-green { fill: #3b9a58; }
+.sheet .pc-golf .pg-stripe { fill: rgba(246, 255, 239, .08); }
+.sheet .pc-golf .pg-edge { fill: none; stroke: #8fdc6e; stroke-width: 2; opacity: .7; }
+.sheet .pc-golf .pg-aim { stroke: rgba(246, 255, 239, .4); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
+.sheet .pc-golf .pg-hole { fill: #06210f; }
+.sheet .pc-golf .pg-pole { stroke: #f6ffef; stroke-width: 2.5; stroke-linecap: round; }
+.sheet .pc-golf .pg-flag { fill: #ffd23a; filter: drop-shadow(0 0 6px rgba(255, 210, 58, .6)); transform-box: fill-box; transform-origin: left center; animation: pg-wave 1.6s ease-in-out infinite; }
+.sheet .pc-golf .pg-ball { fill: #fff; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); transform-box: fill-box; transform-origin: center; animation: pg-putt 4.2s cubic-bezier(.25, .7, .35, 1) infinite; }
+@keyframes pg-wave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(4deg) scaleX(.9); } }
+@keyframes pg-putt {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  62% { transform: translate(244px, 0) scale(1); opacity: 1; }
+  70% { transform: translate(250px, 3px) scale(.55); opacity: 0; }
+  92% { transform: translate(0, 0) scale(1); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; } }
+@media (min-width: 861px) {
+  .sheet .pc-golf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); column-gap: 40px; align-content: start; }
+  .sheet .pc-golf > * { grid-column: 1; }
+  .sheet .pc-golf > .pc-golf-scene { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sheet .pc-golf .pg-flag, .sheet .pc-golf .pg-ball { animation: none; } .sheet .pc-golf .pg-ball { transform: translate(226px, 0); } }
