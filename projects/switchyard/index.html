@@ -27,20 +27,40 @@
     <article class="reading">
       <header class="sheet-head">
         <p class="sh-crumb">thomashoward.dev / projects / switchyard</p>
-        <p class="sh-eyebrow">Agent platform · Live</p>
+        <p class="sh-eyebrow">Agent platform · Live on AWS</p>
         <h1 class="sh-wordmark"><span class="sh-light">switch</span><span class="sh-end"><span class="sh-bold">yard</span><span class="sh-dot" aria-hidden="true"></span></span></h1>
         <p class="sh-tag">Many companies. One governed platform.</p>
         <div class="swarm-links">
-          <a class="plaque-button sy-button" href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Try it live <span aria-hidden="true">↗</span></a>
+          <a class="plaque-button sy-button" href="#tour">Take the tour <span aria-hidden="true">↓</span></a>
+          <a class="sy-link" href="https://d3bkglvd9w5bbf.cloudfront.net/login" target="_blank" rel="noopener noreferrer">Client sign-in <span aria-hidden="true">↗</span></a>
           <a class="sy-link" href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗</span></a>
         </div>
       </header>
 
       <h2 id="what">What it is</h2>
       <p>A multi-tenant platform for running AI agents inside many companies at once. Each company is isolated by Postgres row-level security, every tool call is decided by policy in code outside the model, and every action lands in an append-only audit trail. An eval gate in CI blocks any change that drops a company below its pass bar or leaks data across a boundary.</p>
+
+      <h2 id="tour">A short tour</h2>
+      <p>The first three screens are from the running system on AWS. Elm Heating is a test company I set up to go through it the way a real client would.</p>
+      <h3>1. Set up a client</h3>
       <figure class="sy-shot">
-        <a href="../../assets/switchyard/landing.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/landing.jpg" width="1400" height="1084" loading="lazy" alt="Switchyard landing page: a terminal-style card offering four seats to enter as (an operations manager at Northwind HVAC Supply, a procurement lead at BrightSmile Dental Group, a forward-deployed engineer and a platform admin), above four guarantees: isolation in the database, policy outside the model, append-only audit, and evals gating every release."></a>
-        <figcaption>The live demo. Pick a seat at one of the fictional companies and run an agent.</figcaption>
+        <a href="../../assets/switchyard/client-setup.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/client-setup.jpg" width="1450" height="775" loading="lazy" alt="Switchyard page for Elm Heating with a five-step checklist, a connected staff sign-in, and a button labeled Test and switch to Claude."></a>
+        <figcaption>Each new client gets a checklist. Its staff sign in through the company’s own Okta. The sign-in address is covered here.</figcaption>
+      </figure>
+      <h3>2. Test it before it goes live</h3>
+      <figure class="sy-shot">
+        <a href="../../assets/switchyard/client-tests.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/client-tests.jpg" width="1390" height="460" loading="lazy" alt="Model and eval history for Elm Heating: Claude Haiku 5.5 ran 7 scenarios 3 times each with a 100% pass rate against a 90% bar and 0 leaks."></a>
+        <figcaption>A client moves to Claude only after passing its tests. Here, 7 scenarios ran three times each, with no leaks.</figcaption>
+      </figure>
+      <h3>3. Put it to work</h3>
+      <figure class="sy-shot">
+        <a href="../../assets/switchyard/client-overview.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/client-overview.jpg" width="1370" height="900" loading="lazy" alt="Elm Heating overview after its first document: one run completed, contact Renee Castillo at Harbor Lane Dental saved, model cost $0.0009, time taken 5.8 seconds."></a>
+        <figcaption>The first document: Claude read a test email and saved the right contact in 5.8 seconds, for less than a tenth of a cent. Hours returned is an estimate.</figcaption>
+      </figure>
+      <h3>4. See what was blocked</h3>
+      <figure class="sy-shot">
+        <a href="../../assets/switchyard/blocked-run.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/blocked-run.jpg" width="1480" height="807" loading="lazy" alt="Audit trail for one run: the agent tried to read a document while setting another company’s tenant ID and was blocked by policy, a second try found nothing it could see, and the run ended as Needs review."></a>
+        <figcaption>This one is from a local copy with sample data: a test run scripted to reach for another company’s data. Policy blocks the first try, the database hides the document on the second, and a person is asked to look.</figcaption>
       </figure>
 
       <h2 id="problem">The problem</h2>
@@ -54,10 +74,6 @@
         <li><div><strong>The tool runs inside one company</strong><span>A database transaction bound to a single company, with row-level security on.</span></div></li>
         <li class="is-branch"><div><strong>Audit event written</strong><span>Every decision and result lands in the append-only trail.</span></div></li>
       </ol>
-      <figure class="sy-shot">
-        <a href="../../assets/switchyard/run.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/run.jpg" width="1400" height="1052" loading="lazy" alt="Audit trail for one run: a read_document call that tries to set another company's tenant_id is denied with “arguments may not set identity or tenant”, the retry without it is allowed but returns not_found because of row-level security, and the run ends as needs_review."></a>
-        <figcaption>A blocked cross-company attempt, as it appears in the audit trail.</figcaption>
-      </figure>
 
       <h2 id="defense">Defense in depth</h2>
       <ul class="swarm-guards">
@@ -81,24 +97,20 @@
         <li><code>agentplatform tool new</code> scaffolds a connector, and a contract harness automatically attacks every tool with another company’s data.</li>
         <li>An FDE console scoped to assigned companies, showing metadata only.</li>
       </ul>
-      <figure class="sy-shot">
-        <a href="../../assets/switchyard/fde.jpg" aria-label="Open full-size screenshot"><img src="../../assets/switchyard/fde.jpg" width="1400" height="1035" loading="lazy" alt="FDE console titled “My clients”: three fictional companies with their go-live checklists, latest evals and time to first value, and the four agentplatform client commands for onboarding a new client."></a>
-        <figcaption>The FDE console: configuration and health only, never a client’s data.</figcaption>
-      </figure>
 
       <h2 id="learned">What I learned</h2>
       <p>The first live Claude run tripped its own token budget: 8K had been sized for the offline model. Budgets were recalibrated from real traces, and the eval suite caught the same misconfiguration for a second company before release.</p>
 
       <h2 id="links">Links</h2>
       <ul>
-        <li><a href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://d3bkglvd9w5bbf.cloudfront.net/login" target="_blank" rel="noopener noreferrer">Client sign-in <span aria-hidden="true">↗</span></a> (accounts only)</li>
         <li><a href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗</span></a></li>
         <li><a href="https://github.com/warehousegang/agent-platform/blob/main/docs/fde-quickstart.md" target="_blank" rel="noopener noreferrer">FDE quickstart (docs/fde-quickstart.md) <span aria-hidden="true">↗</span></a></li>
         <li><a href="https://github.com/warehousegang/agent-platform/tree/main/docs/adr" target="_blank" rel="noopener noreferrer">Architecture decision records (docs/adr/) <span aria-hidden="true">↗</span></a></li>
       </ul>
-      <p class="sy-stack">Python · FastAPI · Postgres (row-level security) · Claude · Railway</p>
+      <p class="sy-stack">Python · FastAPI · Postgres (row-level security) · Claude on Bedrock · Okta · AWS</p>
       <div class="swarm-links">
-          <a class="plaque-button sy-button" href="https://agent-platform-production-1beb33a4.up.railway.app/" target="_blank" rel="noopener noreferrer">Try it live <span aria-hidden="true">↗</span></a>
+          <a class="plaque-button sy-button" href="https://d3bkglvd9w5bbf.cloudfront.net/login" target="_blank" rel="noopener noreferrer">Client sign-in <span aria-hidden="true">↗</span></a>
           <a class="sy-link" href="https://github.com/warehousegang/agent-platform" target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗</span></a>
         </div>
     </article>
